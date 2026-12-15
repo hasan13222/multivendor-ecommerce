@@ -18,8 +18,8 @@ function handleZodError(err) {
 }
 const globalErrorHandler = (err, req, res, next) => {
     if (err) {
-        let statusCode = err.statusCode || http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR;
-        let message = err.message || "Something went wrong";
+        const statusCode = err.statusCode || http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR;
+        const message = err.message || "Something went wrong";
         let errorSources = [
             { path: "", message: "Something went wrong" },
         ];

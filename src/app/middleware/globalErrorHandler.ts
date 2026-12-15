@@ -25,8 +25,8 @@ export const globalErrorHandler: ErrorRequestHandler = (
   next: NextFunction
 ) => {
   if (err) {
-    let statusCode = err.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
-    let message = err.message || "Something went wrong";
+    const statusCode = err.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
+    const message = err.message || "Something went wrong";
     let errorSources: TErrorSource = [
       { path: "", message: "Something went wrong" },
     ];
