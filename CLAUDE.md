@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Technology
+
+- Node + Express 4 REST API in TypeScript (`strict`, CommonJS, target es2016), compiled by `tsc` from `src/` to `dist/`.
+- PostgreSQL via Prisma 5 (`prisma/schema.prisma`). `npm install` runs `prisma generate` automatically.
+- Zod for request validation, JWT (`jsonwebtoken`) for auth, bcrypt, Stripe (payment intents), Nodemailer (Gmail SMTP).
+- Deployed on Vercel from the **compiled** `dist/server.js` (see `vercel.json`).
+- Dev server: `npm run dev` (ts-node-dev, port 5000 is hardcoded in `src/server.ts`).
+
+## Architecture
+
+- `src/app.ts` sets up CORS (allow-list of origins), JSON parsing, mounts all routes under `/api`, then `notFoundHandler` and `globalErrorHandler`.
+- Feature modules live in `src/app/modules/<name>/`, each with `<name>.route.ts`, `<name>.controller.ts`, `<name>.service.ts` and optionally `<name>.validation.ts`.
+- Each new module's router must be registered in the `moduleRouters` array in `src/app/routes/index.ts`.
+- Layering: route → middleware (`verifyToken`, `validateRequest`) → controller → service → Prisma. Only services talk to Prisma; controllers handle HTTP only.
+- Use the shared Prisma client from `src/app/constants/prismaClient.ts`; never create another `new PrismaClient()`.
+- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`.
+- Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`). `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
+
+## Conventions
+
+- Controllers: wrap in `catchAsync`, respond only via `sendResponse(res, { status, message, data, meta? })` using `StatusCodes` from `http-status-codes`.
+- Errors: `throw new AppError(StatusCodes.X, "message")`. Let `globalErrorHandler` format them; don't build error JSON in controllers.
+- Each module exports one object per layer: `export const <name>Routes = router`, `<name>Controller = { ... }`, `<name>Services = { ... }`, `<name>Validations = { ... }`.
+- Service function names end with their DB action, e.g. `createOrderIntoDB`, `getMyOrderFromDB`.
+- Zod schemas wrap the payload in `body`: `z.object({ body: ... })`. `validateRequest` only parses `req.body`, so it won't validate params or query.
+- List queries usually sort by `orderBy: { createdAt: "desc" }`.
+- Schema changes: edit `prisma/schema.prisma`, then `npx prisma migrate dev --name <snake_case_description>`. Never edit an existing migration under `prisma/migrations/`.
+
+## Guardrails
+
+- **`dist/` is committed and is what Vercel serves.** After any change in `src/`, run `npm run build` and commit the regenerated `dist/` files with the `src/` changes.
+- Never commit `.env` or put secrets, keys or credentials in source. Add new settings to `config/index.ts` and read them from env.
+- Don't use `prisma migrate reset` or `db push`, and don't run any destructive SQL, against `DATABASE_URL` without asking first. It may point at a shared or hosted database.
+- Users are soft-deleted (`isDeleted`), and `status` must be `Active`. Respect these flags in queries; don't hard-delete users.
+- Protect every new mutating route with `verifyToken(...)` using the narrowest roles that work. Check ownership in the service (e.g. that a vendor's shop belongs to `req.user.id`), not just the role.
+- Lint with `npm run lint` (flat config in `eslint.config.mjs`). Don't add new lint errors. Lint errors fail CI. Existing warnings are known. Prettier has no config, so don't reformat files you aren't otherwise changing.
+
+## Testing
+
+- Vitest + Supertest. Tests live in the top-level `tests/` folder (`tests/**/*.test.ts`), **never in `src/`**. `tsconfig.json` only includes `src`, so tests are never compiled into `dist/`.
+- `npm test` runs once; `npm run test:watch` watches; run a single file with `npx vitest run tests/auth.test.ts`.
+- Import the Express app with `import app from "../src/app"` and call it via `request(app)`. Don't start the server.
+- Test env vars are set in `vitest.config.mts`. CI has no database, so tests must not need a live DB (stick to routing, auth rejection, validation and error shape), or must mock `prisma` from `src/app/constants/prismaClient`.
+- CI (`.github/workflows/ci.yml`) runs on push to `main` and on PRs: `npm ci` → lint → build → fails if committed `dist/` differs from the build → `npm test`.
+- Before finishing a change, run `npm run lint`, `npm run build` and `npm test`. For endpoints that need the DB, also check them by hand against `npm run dev` with `curl`, and say which ones you checked.
