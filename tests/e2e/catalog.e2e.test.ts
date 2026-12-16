@@ -253,3 +253,30 @@ describe("blacklisted shops", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("coupons", () => {
+  beforeAll(async () => {
+    await prisma.coupon.createMany({
+      data: [
+        { name: "Ten off", code: "TEN", discount: 10, status: "Active" },
+        { name: "Twenty off", code: "TWENTY", discount: 20, status: "Active" },
+        { name: "Expired", code: "OLD", discount: 50, status: "Invalid" },
+      ],
+    });
+  });
+
+  it("looks a coupon up by the code in the query string", async () => {
+    const res = await api().get("/api/coupon").query({ code: "TWENTY" });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ code: "TWENTY", discount: 20 });
+  });
+
+  it("returns no coupon for an unknown or inactive code", async () => {
+    const unknown = await api().get("/api/coupon").query({ code: "NOPE" });
+    expect(unknown.status).toBe(200);
+    expect(unknown.body.data).toBeNull();
+
+    const inactive = await api().get("/api/coupon").query({ code: "OLD" });
+    expect(inactive.body.data).toBeNull();
+  });
+});

@@ -15,11 +15,9 @@ const getAllShopFromDB = async () => {
 
 const getMyShopFromDB = async (email: string) => {
   const user = await prisma.auth.findUnique({ where: { email: email } });
-  console.log(user)
   const result = await prisma.shop.findFirst({
     where: { userId: user?.id },
   });
-  console.log(result)
   return result;
 };
 

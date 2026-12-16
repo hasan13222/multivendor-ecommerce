@@ -2,6 +2,7 @@ import { Prisma, Product } from "@prisma/client";
 import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
 import { StatusCodes } from "http-status-codes";
+import { TMeta } from "../../utils/sendResponse";
 
 const createProductIntoDB = async (payload: Product) => {
   const isShopActive = await prisma.shop.findUniqueOrThrow({where: {id: payload.shopId, status: "White"}})
@@ -58,16 +59,28 @@ const deleteProductIntoDB = async (userEmail: string, id: string) => {
   return result;
 };
 
-const getAllProductFromDB = async (params: any) => {
+// Query-string values arrive as strings (or are missing).
+export type TProductQuery = {
+  searchTerm?: string;
+  category?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  limit?: string;
+  page?: string;
+};
+
+const DEFAULT_LIMIT = 100000;
+
+const getAllProductFromDB = async (params: TProductQuery) => {
   const filterCondition: Prisma.ProductWhereInput[] = [{shop: {status: "White"}}];
   const searchFields = ["name", "description", "code"];
 
   if (params.searchTerm) {
-    const conditionItems = searchFields.map((field) => {
+    const conditionItems: Prisma.ProductWhereInput[] = searchFields.map((field) => {
       return {
         [field]: {
           contains: params.searchTerm,
-          mode: "insensitive",
+          mode: Prisma.QueryMode.insensitive,
         },
       };
     });
@@ -98,6 +111,8 @@ const getAllProductFromDB = async (params: any) => {
   }
 
   const totalProducts = await prisma.product.count({where: {AND: filterCondition}})
+  const limit = Number(params.limit) || DEFAULT_LIMIT;
+  const page = Number(params.page) || 1;
 
   const result = await prisma.product.findMany({
     where: { AND: filterCondition },
@@ -109,8 +124,8 @@ const getAllProductFromDB = async (params: any) => {
         },
       },
     },
-    take: Number(params.limit) || 100000,
-    skip: params.page ? (Number(params.page)-1) * Number(params.limit) : 0,
+    take: limit,
+    skip: (page - 1) * limit,
     orderBy: [
       {
         shop: {
@@ -123,11 +138,10 @@ const getAllProductFromDB = async (params: any) => {
     ],
   });
 
-  console.log(params.page)
-
-  return {result, meta: {page: params.page || 1, total: totalProducts, limit: Number(params.limit)}};
+  const meta: TMeta = { page, total: totalProducts, limit };
+  return { result, meta };
 };
-const getShopProductFromDB = async (shopId: string, params: any) => {
+const getShopProductFromDB = async (shopId: string, params: Pick<TProductQuery, "limit">) => {
   const result = await prisma.product.findMany({
     where: { shopId },
     include: {
@@ -138,7 +152,7 @@ const getShopProductFromDB = async (shopId: string, params: any) => {
         },
       },
     },
-    take: Number(params.limit) || 100000,
+    take: Number(params.limit) || DEFAULT_LIMIT,
   });
   return result;
 };

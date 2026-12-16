@@ -76,7 +76,7 @@ export const createAdmin = async () => {
 
 export const createShop = async (vendor: TTestUser, name = "Test Shop") => {
   const res = await api().post("/api/shop").set(vendor.auth).send({ name, description: "A shop" });
-  if (res.status !== 200) throw new Error(`Create shop failed: ${JSON.stringify(res.body)}`);
+  if (res.status !== 201) throw new Error(`Create shop failed: ${JSON.stringify(res.body)}`);
   return res.body.data as { id: string; userId: string; name: string };
 };
 
@@ -108,6 +108,6 @@ export const createProduct = async (vendor: TTestUser, input: TProductInput) => 
       images: ["https://example.com/img.png"],
       ...input,
     });
-  if (res.status !== 200) throw new Error(`Create product failed: ${JSON.stringify(res.body)}`);
+  if (res.status !== 201) throw new Error(`Create product failed: ${JSON.stringify(res.body)}`);
   return res.body.data as { id: string; shopId: string; name: string; price: number };
 };

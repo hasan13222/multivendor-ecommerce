@@ -8,7 +8,7 @@ const createShop = catchAsync(async (req: Request, res: Response) => {
   const result = await shopServices.createShopIntoDB({...req.body, userId: req.user.id});
 
   sendResponse(res, {
-    status: StatusCodes.OK,
+    status: StatusCodes.CREATED,
     message: "Shop Created successfully",
     data: result,
   });
