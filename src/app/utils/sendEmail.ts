@@ -2,6 +2,9 @@ import nodemailer from "nodemailer";
 import config from "../config";
 
 export const sendEmail = async (email: string, resetLink: string) => {
+  if (!config.smtp_user || !config.smtp_password) {
+    throw new Error("Email is not configured: set SMTP_USER and SMTP_PASSWORD");
+  }
   // Port 587 uses STARTTLS: `secure` must be false and TLS is upgraded after connecting.
   const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",

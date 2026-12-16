@@ -336,7 +336,12 @@ describe("following shops", () => {
 
     const shops = await api().get("/api/shop");
     const listed = shops.body.data.find((s: { id: string }) => s.id === shop.id);
-    expect(listed.followedShop).toHaveLength(1);
+    // Only a count is public, not who the followers are.
+    expect(listed._count.followedShop).toBe(1);
+    expect(listed).not.toHaveProperty("followedShop");
+
+    // Following again is harmless.
+    expect((await api().post(`/api/shop/follow/${shop.id}`).set(customer.auth)).status).toBe(200);
 
     const unfollow = await api().delete(`/api/shop/unfollow/${shop.id}`).set(customer.auth);
     expect(unfollow.status).toBe(200);

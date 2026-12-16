@@ -41,7 +41,7 @@ const deleteProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 const getAllProduct = catchAsync(async (req: Request, res: Response) => {
-  const result = await productServices.getAllProductFromDB(req.query as TProductQuery);
+  const result = await productServices.getAllProductFromDB(req.query as unknown as TProductQuery);
 
   sendResponse(res, {
     status: StatusCodes.OK,
@@ -61,7 +61,7 @@ const getCartProduct = catchAsync(async (req: Request, res: Response) => {
 const getShopProduct = catchAsync(async (req: Request, res: Response) => {
   const result = await productServices.getShopProductFromDB(
     req.params.shopId,
-    req.query as Pick<TProductQuery, "limit">
+    req.query as unknown as Pick<TProductQuery, "limit">
   );
 
   sendResponse(res, {

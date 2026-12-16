@@ -1,6 +1,8 @@
 import app from "./app";
 import { Server } from "http";
-import config from "./app/config";
+import config, { assertConfig } from "./app/config";
+
+assertConfig();
 
 const port = Number(config.port) || 5000;
 const server: Server = app.listen(port, () => {

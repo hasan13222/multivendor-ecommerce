@@ -13,6 +13,9 @@ import { StatusCodes } from "http-status-codes"
 // Compared against when the email is unknown, so that case costs as much as a real check.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", Number(config.bcrypt_salt_rounds) || 10);
 
+// Compared against when the email is unknown, so that case costs as much as a real check.
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", Number(config.bcrypt_salt_rounds) || 10);
+
 // Every field of Auth except the password hash, which must never leave the server.
 const safeUserSelect = {
   id: true,
@@ -136,9 +139,9 @@ const sendLinkToEmail = async (payload: { email: string }) => {
   const user = await prisma.auth.findFirst({
     where: { email: payload.email, isDeleted: false, status: "Active" },
   });
-  if (!user) {
-    throw new AppError(StatusCodes.NOT_FOUND, "User not found with this email")
-  }
+  // sendResponse replaces the message when data is null, so answer with an object.
+  const answer = { requested: true };
+  if (!user) return answer;
 
   const token = signResetToken(user.id, user.password);
   const resetLink = `${config.client_url}/reset-password?token=${encodeURIComponent(token)}`;
@@ -148,7 +151,7 @@ const sendLinkToEmail = async (payload: { email: string }) => {
     // Don't tell the caller: a different answer would reveal that the account exists.
     console.error("Failed to send password reset email", error);
   }
-  return null;
+  return answer;
 };
 
 /** userId comes from the verified reset token, never from the request body. */
@@ -163,7 +166,20 @@ const setForgottenPasswordIntoDB = async (userId: string, newPassword: string) =
   return result;
 };
 
+/** Admin actions on accounts. Admin accounts can't be blocked or deleted through the API. */
+const findManagedUser = async (id: string) => {
+  const user = await prisma.auth.findFirst({ where: { id, isDeleted: false } });
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+  if (user.role === "Admin") {
+    throw new AppError(StatusCodes.FORBIDDEN, "Admin accounts can't be changed here");
+  }
+  return user;
+};
+
 const changeStatusIntoDb = async (id: string, status: Status) => {
+  await findManagedUser(id);
   const result = await prisma.auth.update({
     where: { id },
     data: { status },
@@ -174,6 +190,7 @@ const changeStatusIntoDb = async (id: string, status: Status) => {
 };
 
 const softDeleteUserIntoDb = async (id: string) => {
+  await findManagedUser(id);
   const result = await prisma.auth.update({
     where: { id },
     data: { isDeleted: true },

@@ -23,13 +23,21 @@ router.delete(
   verifyToken("Vendor", "Admin"),
   productController.deleteProduct
 );
-router.get("/", productController.getAllProduct);
+router.get(
+  "/",
+  validateRequest(productValidations.productListQuerySchema),
+  productController.getAllProduct
+);
 router.post(
   "/cart",
   validateRequest(productValidations.cartProductsValidationSchema),
   productController.getCartProduct
 );
 router.get("/:id", productController.getSingleProduct);
-router.get("/shop/:shopId", productController.getShopProduct);
+router.get(
+  "/shop/:shopId",
+  validateRequest(productValidations.shopProductQuerySchema),
+  productController.getShopProduct
+);
 
 export const productRoutes = router;

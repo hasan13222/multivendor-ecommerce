@@ -50,6 +50,8 @@ describe("password reset", () => {
     expect(known.status).toBe(200);
     expect(unknown.status).toBe(200);
     expect(known.body.message).toBe(unknown.body.message);
+    expect(known.body.message).toMatch(/If an account exists/);
+    expect(known.body.data).toEqual(unknown.body.data);
     expect(mail.sendEmail).toHaveBeenCalledTimes(1);
     expect(mail.sendEmail.mock.calls[0][0]).toBe(customer.email);
   });

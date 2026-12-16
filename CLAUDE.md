@@ -13,12 +13,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-- `src/app.ts` sets up CORS (allow-list of origins), JSON parsing, mounts all routes under `/api`, then `notFoundHandler` and `globalErrorHandler`.
+- `src/app.ts` sets up `trust proxy`, helmet, CORS (`config.cors_origins`), JSON parsing (1 MB limit), mounts all routes under `/api`, then `notFoundHandler` and `globalErrorHandler`.
 - Feature modules live in `src/app/modules/<name>/`, each with `<name>.route.ts`, `<name>.controller.ts`, `<name>.service.ts` and optionally `<name>.validation.ts`.
 - Each new module's router must be registered in the `moduleRouters` array in `src/app/routes/index.ts`.
 - Layering: route → middleware (`verifyToken`, `validateRequest`) → controller → service → Prisma. Only services talk to Prisma; controllers handle HTTP only.
 - Use the shared Prisma client from `src/app/constants/prismaClient.ts`; never create another `new PrismaClient()`.
-- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. Optional: `CLIENT_URL` (frontend origin, used in reset links), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`), `SMTP_USER` (Gmail sender), `PORT`.
+- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. `assertConfig()` (called from `server.ts`) refuses to start without `DATABASE_URL`, the two token secrets or `STRIPE_SECRET_KEY`, and warns about the rest. Optional: `CLIENT_URL` (frontend origin, used in reset links and the default CORS list), `CORS_ORIGINS` (comma-separated, overrides the CORS list), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`), `SMTP_USER` + `SMTP_PASSWORD` (Gmail sender; without them reset emails are skipped and logged), `PORT`.
 - Password reset uses single-use tokens from `utils/resetToken.ts`, accepted only by `verifyResetToken()`; `verifyToken` rejects them.
 - Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`, with `role` from the database). It answers 401 for a missing/bad/expired token or an inactive account, and 403 for a wrong role. `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
 
@@ -52,6 +52,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Never commit `.env` or put secrets, keys or credentials in source. Add new settings to `config/index.ts` and read them from env.
 - Don't use `prisma migrate reset` or `db push`, and don't run any destructive SQL, against `DATABASE_URL` without asking first. It may point at a shared or hosted database.
 - Users are soft-deleted (`isDeleted`), and `status` must be `Active`. Respect these flags in queries; don't hard-delete users.
+- Put `authLimiter` / `formLimiter` (`middleware/rateLimit.ts`, skipped when `NODE_ENV=test`) on new unauthenticated endpoints that accept credentials or free text.
+- List endpoints must cap their page size (see `MAX_PRODUCT_LIMIT`) and validate query strings with a `query` schema.
 - Protect every new mutating route with `verifyToken(...)` using the narrowest roles that work. Check ownership in the service (e.g. that a vendor's shop belongs to `req.user.id`), not just the role.
 - Lint with `npm run lint` (flat config in `eslint.config.mjs`). Don't add new lint errors. Lint errors fail CI. Existing warnings are known. Prettier has no config, so don't reformat files you aren't otherwise changing.
 

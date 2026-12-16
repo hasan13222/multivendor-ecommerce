@@ -5,6 +5,7 @@ import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
 import { StatusCodes } from "http-status-codes";
 import { TMeta } from "../../utils/sendResponse";
+import { MAX_PRODUCT_LIMIT } from "./product.validation";
 
 type TProductCreateInput = Omit<Prisma.ProductUncheckedCreateInput, "id">;
 type TProductUpdateInput = Omit<Prisma.ProductUncheckedUpdateInput, "id" | "shopId">;
@@ -54,17 +55,17 @@ const deleteProductIntoDB = async (actor: TActor, id: string) => {
   return result;
 };
 
-// Query-string values arrive as strings (or are missing).
+// Already parsed and bounded by productValidations.productListQuerySchema.
 export type TProductQuery = {
   searchTerm?: string;
   category?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  limit?: string;
-  page?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  limit?: number;
+  page?: number;
 };
 
-const DEFAULT_LIMIT = 100000;
+const DEFAULT_LIMIT = MAX_PRODUCT_LIMIT;
 
 const getAllProductFromDB = async (params: TProductQuery) => {
   const filterCondition: Prisma.ProductWhereInput[] = [{shop: {status: "White"}}];
@@ -83,19 +84,11 @@ const getAllProductFromDB = async (params: TProductQuery) => {
     filterCondition.push({ OR: conditionItems });
   }
 
-  if (params.minPrice) {
-    filterCondition.push({
-      price: {
-        gte: Number(params.minPrice),
-      },
-    });
+  if (params.minPrice !== undefined) {
+    filterCondition.push({ price: { gte: params.minPrice } });
   }
-  if (params.maxPrice) {
-    filterCondition.push({
-      price: {
-        lte: Number(params.maxPrice),
-      },
-    });
+  if (params.maxPrice !== undefined) {
+    filterCondition.push({ price: { lte: params.maxPrice } });
   }
   if (params.category) {
     filterCondition.push({
@@ -106,8 +99,8 @@ const getAllProductFromDB = async (params: TProductQuery) => {
   }
 
   const totalProducts = await prisma.product.count({where: {AND: filterCondition}})
-  const limit = Number(params.limit) || DEFAULT_LIMIT;
-  const page = Number(params.page) || 1;
+  const limit = params.limit ?? DEFAULT_LIMIT;
+  const page = params.page ?? 1;
 
   const result = await prisma.product.findMany({
     where: { AND: filterCondition },
@@ -138,7 +131,7 @@ const getAllProductFromDB = async (params: TProductQuery) => {
 };
 const getShopProductFromDB = async (shopId: string, params: Pick<TProductQuery, "limit">) => {
   const result = await prisma.product.findMany({
-    where: { shopId },
+    where: { shopId, shop: { status: "White" } },
     include: {
       category: true,
       Reviews: {
@@ -147,21 +140,20 @@ const getShopProductFromDB = async (shopId: string, params: Pick<TProductQuery, 
         },
       },
     },
-    take: Number(params.limit) || DEFAULT_LIMIT,
+    take: params.limit ?? DEFAULT_LIMIT,
   });
   return result;
 };
 const getCartProductFromDB = async (ids: string[]) => {
   const result = await prisma.product.findMany({
-    where: { id: { in: ids} },
-    
+    where: { id: { in: ids }, shop: { status: "White" } },
   });
   return result;
 };
 
 const getSingleProductFromDB = async (id: string) => {
-  const result = await prisma.product.findUnique({
-    where: { id },
+  const result = await prisma.product.findFirst({
+    where: { id, shop: { status: "White" } },
     include: {
       category: true,
       shop: true,
@@ -172,6 +164,9 @@ const getSingleProductFromDB = async (id: string) => {
       },
     },
   });
+  if (!result) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Product not found");
+  }
   return result;
 };
 

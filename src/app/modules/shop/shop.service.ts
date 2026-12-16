@@ -1,22 +1,33 @@
-import { Shop, ShopStatus } from "@prisma/client";
+import { ShopStatus } from "@prisma/client";
+import { StatusCodes } from "http-status-codes";
 import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
-import { StatusCodes } from "http-status-codes";
+import { assertCanManageShop, TActor } from "../../utils/shopAccess";
 
-const createShopIntoDB = async (payload: Shop) => {
-  const result = await prisma.shop.create({ data: payload });
+type TShopInput = { name: string; logo?: string; description?: string };
+
+// Follower counts, not follower ids: who follows a shop is nobody else's business.
+const shopCounts = { _count: { select: { Product: true, followedShop: true } } } as const;
+
+/** A vendor has one shop. */
+const createShopIntoDB = async (userId: string, payload: TShopInput) => {
+  const existing = await prisma.shop.findFirst({ where: { userId } });
+  if (existing) {
+    throw new AppError(StatusCodes.CONFLICT, "You already have a shop");
+  }
+  const result = await prisma.shop.create({ data: { ...payload, userId } });
   return result;
 };
 
 const getAllShopFromDB = async () => {
-  const result = await prisma.shop.findMany({include: {followedShop: true, _count: {select: {Product: true}}}});
+  const result = await prisma.shop.findMany({ include: shopCounts });
   return result;
 };
 
-const getMyShopFromDB = async (email: string) => {
-  const user = await prisma.auth.findUnique({ where: { email: email } });
+const getMyShopFromDB = async (userId: string) => {
   const result = await prisma.shop.findFirst({
-    where: { userId: user?.id },
+    where: { userId },
+    include: shopCounts,
   });
   return result;
 };
@@ -24,25 +35,27 @@ const getMyShopFromDB = async (email: string) => {
 const getSingleShopFromDB = async (id: string) => {
   const result = await prisma.shop.findUnique({
     where: { id },
-    include: { followedShop: true },
+    include: shopCounts,
   });
+  if (!result) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Shop not found");
+  }
   return result;
 };
 
-const updateShopIntoDB = async (
-  email: string,
-  shopId: string,
-  payload: Partial<Shop>
-) => {
-  const user = await prisma.auth.findUnique({ where: { email: email } });
-  const shop = await prisma.shop.findUniqueOrThrow({
-    where: { id: shopId, status: "White" },
-  });
-  if (user?.id !== shop?.userId) {
-    throw new AppError(
-      StatusCodes.CONFLICT,
-      "You can not update other vendor shop"
-    );
+const findManageableShop = async (actor: TActor, shopId: string, message: string) => {
+  const shop = await prisma.shop.findUnique({ where: { id: shopId } });
+  if (!shop) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Shop not found");
+  }
+  assertCanManageShop(actor, shop.userId, message);
+  return shop;
+};
+
+const updateShopIntoDB = async (actor: TActor, shopId: string, payload: Partial<TShopInput>) => {
+  const shop = await findManageableShop(actor, shopId, "You can not update other vendor shop");
+  if (shop.status !== "White" && actor.role !== "Admin") {
+    throw new AppError(StatusCodes.FORBIDDEN, "This shop is blacklisted");
   }
 
   const result = await prisma.shop.update({
@@ -52,24 +65,32 @@ const updateShopIntoDB = async (
   return result;
 };
 
-const deleteShopFromDB = async (email: string, shopId: string) => {
-  const user = await prisma.auth.findUnique({ where: { email: email } });
-  const shop = await prisma.shop.findUnique({ where: { id: shopId } });
-  if (user?.id !== shop?.userId) {
+const deleteShopFromDB = async (actor: TActor, shopId: string) => {
+  await findManageableShop(actor, shopId, "You can not delete other vendor shop");
+
+  const products = await prisma.product.count({ where: { shopId } });
+  if (products > 0) {
     throw new AppError(
       StatusCodes.CONFLICT,
-      "You can not update other vendor shop"
+      `This shop still has ${products} product${products === 1 ? "" : "s"}. Delete them first.`
     );
   }
 
-  const result = await prisma.shop.delete({
-    where: { id: shopId },
-  });
+  // Followers go with the shop; transactions are financial history and block deletion (409).
+  const [, result] = await prisma.$transaction([
+    prisma.followedShop.deleteMany({ where: { shopId } }),
+    prisma.shop.delete({ where: { id: shopId } }),
+  ]);
   return result;
 };
 
+/** Following twice is a no-op, not an error. */
 const followShopIntoDB = async (userId: string, shopId: string) => {
-  const result = await prisma.followedShop.create({ data: { userId, shopId } });
+  const result = await prisma.followedShop.upsert({
+    where: { userId_shopId: { userId, shopId } },
+    create: { userId, shopId },
+    update: {},
+  });
   return result;
 };
 
@@ -80,9 +101,10 @@ const changeShopStatusIntoDb = async (status: ShopStatus, shopId: string) => {
   });
   return result;
 };
+
 const unfollowShopIntoDB = async (userId: string, shopId: string) => {
-  const result = await prisma.followedShop.delete({
-    where: { userId_shopId: { userId, shopId } },
+  const result = await prisma.followedShop.deleteMany({
+    where: { userId, shopId },
   });
   return result;
 };
