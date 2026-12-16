@@ -68,19 +68,18 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
   if (!refreshToken) {
     throw new AppError(StatusCodes.NOT_FOUND, "Refresh token not found");
   }
-  const decoded = jwt.verify(
-    refreshToken as string,
-    config.refresh_token_secret as string
-  ) as JwtPayload;
-
-  if (!decoded) {
-    return sendResponse(res, {
-      status: StatusCodes.FORBIDDEN,
-      message: "You are not authorized",
-      data: null,
-    });
+  // jwt.verify throws on a bad or expired token rather than returning a falsy value,
+  // so turn that into a 403 here instead of letting it surface as a 500.
+  let decoded: JwtPayload;
+  try {
+    decoded = jwt.verify(
+      refreshToken as string,
+      config.refresh_token_secret as string
+    ) as JwtPayload;
+  } catch {
+    throw new AppError(StatusCodes.FORBIDDEN, "You are not authorized");
   }
-  const { email, role } = decoded as JwtPayload;
+  const { email, role } = decoded;
   const jwtPayload = {
     role,
     email,

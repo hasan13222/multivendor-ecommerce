@@ -1,4 +1,4 @@
-import { Auth, Status } from "@prisma/client";
+import { Auth, Prisma, Status } from "@prisma/client";
 import { prisma } from "../../constants/prismaClient";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -7,13 +7,28 @@ import { StatusCodes } from "http-status-codes";
 import AppError from "../../errors/AppError";
 import { sendEmail } from "../../utils/sendEmail";
 
-const registerUserIntoDb = async (payload: Auth) => {
-  const result = await prisma.auth.create({ data: payload });
+// Every field of Auth except the password hash, which must never leave the server.
+const safeUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  status: true,
+  isDeleted: true,
+} satisfies Prisma.AuthSelect;
+
+export type TSafeUser = Prisma.AuthGetPayload<{ select: typeof safeUserSelect }>;
+
+const registerUserIntoDb = async (payload: Auth): Promise<TSafeUser> => {
+  const result = await prisma.auth.create({ data: payload, select: safeUserSelect });
   return result;
 };
 
-const getAllUserFromDb = async () => {
-  const result = await prisma.auth.findMany({where: {isDeleted: false,role: {not: {equals: 'Admin'}}}});
+const getAllUserFromDb = async (): Promise<TSafeUser[]> => {
+  const result = await prisma.auth.findMany({
+    where: { isDeleted: false, role: { not: { equals: "Admin" } } },
+    select: safeUserSelect,
+  });
   return result;
 };
 
@@ -39,6 +54,7 @@ const changePasswordIntoDb = async (payload: TChangePassword) => {
   const result = await prisma.auth.update({
     where: { id: user.id },
     data: { password: payload.newPassword },
+    select: safeUserSelect,
   });
 
   return result;
@@ -73,7 +89,10 @@ const loginUserService = async (payload: {
     { expiresIn: config.refresh_token_expires_in }
   );
 
-  return { user, token, refreshToken };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { password, ...safeUser } = user;
+  const result: { user: TSafeUser; token: string; refreshToken: string } = { user: safeUser, token, refreshToken };
+  return result;
 };
 
 const sendLinkToEmail = async (payload: TChangePassword) => {
@@ -119,6 +138,7 @@ const setForgottenPasswordIntoDB = async (
   const result = await prisma.auth.update({
     where: { id: user.id },
     data: { password: hashedPassword },
+    select: safeUserSelect,
   });
   return result;
 };
@@ -127,6 +147,7 @@ const changeStatusIntoDb = async (id: string, status: Status) => {
   const result = await prisma.auth.update({
     where: { id },
     data: { status },
+    select: safeUserSelect,
   });
 
   return result;
@@ -136,6 +157,7 @@ const softDeleteUserIntoDb = async (id: string) => {
   const result = await prisma.auth.update({
     where: { id },
     data: { isDeleted: true },
+    select: safeUserSelect,
   });
 
   return result;

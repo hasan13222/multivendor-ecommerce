@@ -1,14 +1,14 @@
 import { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import { productServices } from "./product.service";
+import { productServices, TProductQuery } from "./product.service";
 import { StatusCodes } from "http-status-codes";
 
 const createProduct = catchAsync(async (req: Request, res: Response) => {
   const result = await productServices.createProductIntoDB(req.body);
 
   sendResponse(res, {
-    status: StatusCodes.OK,
+    status: StatusCodes.CREATED,
     message: "Product Created successfully",
     data: result,
   });
@@ -39,7 +39,7 @@ const deleteProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 const getAllProduct = catchAsync(async (req: Request, res: Response) => {
-  const result = await productServices.getAllProductFromDB(req.query);
+  const result = await productServices.getAllProductFromDB(req.query as TProductQuery);
 
   sendResponse(res, {
     status: StatusCodes.OK,
@@ -59,7 +59,7 @@ const getCartProduct = catchAsync(async (req: Request, res: Response) => {
 const getShopProduct = catchAsync(async (req: Request, res: Response) => {
   const result = await productServices.getShopProductFromDB(
     req.params.shopId,
-    req.query
+    req.query as Pick<TProductQuery, "limit">
   );
 
   sendResponse(res, {

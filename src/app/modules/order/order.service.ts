@@ -1,12 +1,18 @@
-import { Order } from "@prisma/client";
+import { Order, Prisma } from "@prisma/client";
 import { prisma } from "../../constants/prismaClient";
 
-const createOrderIntoDB = async (payload: Order[]) => {
+const createOrderIntoDB = async (payload: Prisma.OrderCreateManyInput[]) => {
   const result = await prisma.order.createMany({ data: payload });
   return result;
 };
 
-const createTransactionIntoDB = async (payload: any) => {
+type TCreateTransactionInput = {
+  productId: string;
+  userId: string;
+  amount: number;
+};
+
+const createTransactionIntoDB = async (payload: TCreateTransactionInput) => {
   const shop = await prisma.product.findFirstOrThrow({
     where: { id: payload.productId },
   });

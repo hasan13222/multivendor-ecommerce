@@ -3,6 +3,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { couponServices } from "./coupon.service";
 import { StatusCodes } from "http-status-codes";
+import AppError from "../../errors/AppError";
 
 const createCoupon = catchAsync(async (req: Request, res: Response) => {
   const result = await couponServices.createCouponIntoDB(req.body);
@@ -34,7 +35,12 @@ const deleteCoupon = catchAsync(async (req: Request, res: Response) => {
   });
 });
 const getCoupon = catchAsync(async (req: Request, res: Response) => {
-  const result = await couponServices.getCouponFromDB(req.params.code);
+  // The route is GET /coupon?code=X, so the code is in the query string, not the params.
+  const code = req.query.code;
+  if (typeof code !== "string" || code.trim() === "") {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Coupon code is required");
+  }
+  const result = await couponServices.getCouponFromDB(code.trim());
 
   sendResponse(res, {
     status: StatusCodes.OK,

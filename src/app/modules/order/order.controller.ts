@@ -9,9 +9,9 @@ import config from "../../config";
 const stripeinstance = new stripe(config.stripe_secret as string);
 
 const createOrder = catchAsync(async (req: Request, res: Response) => {
-  const payload = req.body.map((item: any) => {
-    return { ...item, userId: req.user.id };
-  });
+  // Shape already checked by orderValidations.createOrderValidationSchema.
+  const items: { productId: string; qty: number }[] = req.body;
+  const payload = items.map((item) => ({ ...item, userId: req.user.id }));
   const result = await orderServices.createOrderIntoDB(payload);
 
   sendResponse(res, {
@@ -62,7 +62,7 @@ const orderPayment = catchAsync(async (req: Request, res: Response) => {
   const transactionResult = await orderServices.createTransactionIntoDB({
     productId: req.body.productId,
     userId: req.user.id,
-    amount: req.body.amount,
+    amount: Number(req.body.amount),
   });
 
   sendResponse(res, {

@@ -9,7 +9,7 @@ const getAllTransaction = catchAsync(async (req: Request, res: Response) => {
   const result = await transactionServices.getAllTransactionFromDB();
 
   sendResponse(res, {
-    status: StatusCodes.CREATED,
+    status: StatusCodes.OK,
     message: "Transaction Retrieved successfully",
     data: result,
   });

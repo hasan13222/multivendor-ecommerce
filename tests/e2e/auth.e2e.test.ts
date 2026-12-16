@@ -23,6 +23,8 @@ describe("register and login", () => {
 
     expect(register.status).toBe(201);
     expect(register.body.data).toMatchObject({ email, name: "Jane", role: "Customer", status: "Active" });
+    // The password hash is never sent back.
+    expect(register.body.data).not.toHaveProperty("password");
     // The stored password is a bcrypt hash, never the plain text.
     const stored = await prisma.auth.findUniqueOrThrow({ where: { email } });
     expect(stored.password).not.toBe(PASSWORD);
@@ -32,6 +34,8 @@ describe("register and login", () => {
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.data.token).toEqual(expect.any(String));
     expect(loginRes.body.data.refreshToken).toEqual(expect.any(String));
+    expect(loginRes.body.data.user).toMatchObject({ email, role: "Customer" });
+    expect(loginRes.body.data.user).not.toHaveProperty("password");
 
     const orders = await api()
       .get("/api/order/my-order")
@@ -94,6 +98,23 @@ describe("tokens and passwords", () => {
       .get("/api/order/my-order")
       .set("Authorization", `Bearer ${res.body.data.token}`);
     expect(orders.status).toBe(200);
+  });
+
+  it("answers a bad refresh token with 403, not 500", async () => {
+    const res = await api().post("/api/auth/refresh-token").send({ refresh_token: "not-a-jwt" });
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+  });
+
+  it("never sends a password hash from the admin user list", async () => {
+    const admin = await createAdmin();
+    await registerAndLogin("Customer");
+    const res = await api().get("/api/auth").set(admin.auth);
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThan(0);
+    for (const user of res.body.data) {
+      expect(user).not.toHaveProperty("password");
+    }
   });
 
   it("changes the password: the new one works and the old one stops working", async () => {
