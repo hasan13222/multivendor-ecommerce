@@ -79,9 +79,9 @@ const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const result = await authServices.sendLinkToEmail(req.body);
   return sendResponse(res, {
     status: StatusCodes.OK,
-    message: "If an account exists for that email, a password reset link has been sent.",
+    message: "We have sent a password reset link.",
     data: result,
-  });
+  })
 });
 
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
