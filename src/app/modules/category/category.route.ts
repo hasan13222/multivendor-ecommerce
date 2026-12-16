@@ -15,7 +15,7 @@ router.post(
 router.patch(
   "/:id",
   verifyToken("Admin"),
-  validateRequest(categoryValidations.createCategoryValidationSchema),
+  validateRequest(categoryValidations.updateCategoryValidationSchema),
   categoryController.updateCategory
 );
 router.delete("/:id", verifyToken("Admin"), categoryController.deleteCategory);

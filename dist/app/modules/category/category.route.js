@@ -11,7 +11,7 @@ const category_validation_1 = require("./category.validation");
 const category_controller_1 = require("./category.controller");
 const router = express_1.default.Router();
 router.post("/", (0, verifyToken_1.verifyToken)("Admin"), (0, validateRequest_1.validateRequest)(category_validation_1.categoryValidations.createCategoryValidationSchema), category_controller_1.categoryController.createCategory);
-router.patch("/:id", (0, verifyToken_1.verifyToken)("Admin"), (0, validateRequest_1.validateRequest)(category_validation_1.categoryValidations.createCategoryValidationSchema), category_controller_1.categoryController.updateCategory);
+router.patch("/:id", (0, verifyToken_1.verifyToken)("Admin"), (0, validateRequest_1.validateRequest)(category_validation_1.categoryValidations.updateCategoryValidationSchema), category_controller_1.categoryController.updateCategory);
 router.delete("/:id", (0, verifyToken_1.verifyToken)("Admin"), category_controller_1.categoryController.deleteCategory);
 router.get("/", category_controller_1.categoryController.getAllCategory);
 exports.categoryRoutes = router;
