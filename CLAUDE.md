@@ -44,6 +44,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Vitest + Supertest. Tests live in the top-level `tests/` folder (`tests/**/*.test.ts`), **never in `src/`**. `tsconfig.json` only includes `src`, so tests are never compiled into `dist/`.
 - `npm test` runs once; `npm run test:watch` watches; run a single file with `npx vitest run tests/auth.test.ts`.
 - Import the Express app with `import app from "../src/app"` and call it via `request(app)`. Don't start the server.
-- Test env vars are set in `vitest.config.mts`. CI has no database, so tests must not need a live DB (stick to routing, auth rejection, validation and error shape), or must mock `prisma` from `src/app/constants/prismaClient`.
-- CI (`.github/workflows/ci.yml`) runs on push to `main` and on PRs: `npm ci` → lint → build → fails if committed `dist/` differs from the build → `npm test`.
-- Before finishing a change, run `npm run lint`, `npm run build` and `npm test`. For endpoints that need the DB, also check them by hand against `npm run dev` with `curl`, and say which ones you checked.
+- Test env vars are set in `vitest.config.mts`. The `test` CI job has no database, so unit tests must not need a live DB (stick to routing, auth rejection, validation and error shape), or must mock `prisma` from `src/app/constants/prismaClient`.
+- E2E tests live in `tests/e2e/*.e2e.test.ts` and run with `npm run test:e2e` (config: `vitest.e2e.config.mts`; `npm test` excludes them). They drive the real app against a real Postgres database:
+  - Set `E2E_DATABASE_URL` to a **disposable** database whose name contains `test` (e.g. `postgresql://postgres:postgres@localhost:5432/ecommerce_test`). `tests/e2e/globalSetup.ts` refuses any other name, runs `prisma migrate deploy`, and each file truncates every table in `beforeAll`. Never point it at the `.env` database.
+  - Files run one at a time (shared DB). Use the helpers in `tests/e2e/helpers.ts` (`registerAndLogin`, `createAdmin`, `createShop`, `createCategory`, `createProduct`, `resetDatabase`).
+  - Stripe is replaced with `vi.mock("stripe", ...)` in `purchase.e2e.test.ts`. Never call real external services from e2e tests.
+  - Known bugs are recorded as `it.fails`. When you fix one, flip it to `it`.
+- CI (`.github/workflows/ci.yml`) runs on push to `main` and on PRs. Job `test`: `npm ci` → lint → build → fails if committed `dist/` differs from the build → `npm test`. Job `e2e`: a Postgres 16 service container, then `npm run test:e2e`.
+- Before finishing a change, run `npm run lint`, `npm run build` and `npm test` (and `npm run test:e2e` if you have a test database). For endpoints that need the DB, also check them by hand against `npm run dev` with `curl`, and say which ones you checked.

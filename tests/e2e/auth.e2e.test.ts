@@ -1,0 +1,198 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  api,
+  createAdmin,
+  login,
+  PASSWORD,
+  prisma,
+  registerAndLogin,
+  resetDatabase,
+  uniqueEmail,
+  type TTestUser,
+} from "./helpers";
+
+beforeAll(resetDatabase);
+afterAll(() => prisma.$disconnect());
+
+describe("register and login", () => {
+  it("registers a customer, logs in and uses the token on a protected route", async () => {
+    const email = uniqueEmail("customer");
+    const register = await api()
+      .post("/api/auth/register")
+      .send({ name: "Jane", email, password: PASSWORD, role: "Customer" });
+
+    expect(register.status).toBe(201);
+    expect(register.body.data).toMatchObject({ email, name: "Jane", role: "Customer", status: "Active" });
+    // The stored password is a bcrypt hash, never the plain text.
+    const stored = await prisma.auth.findUniqueOrThrow({ where: { email } });
+    expect(stored.password).not.toBe(PASSWORD);
+    expect(stored.password).toMatch(/^\$2[aby]\$/);
+
+    const loginRes = await api().post("/api/auth/login").send({ email, password: PASSWORD });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.data.token).toEqual(expect.any(String));
+    expect(loginRes.body.data.refreshToken).toEqual(expect.any(String));
+
+    const orders = await api()
+      .get("/api/order/my-order")
+      .set("Authorization", `Bearer ${loginRes.body.data.token}`);
+    expect(orders.status).toBe(200);
+    expect(orders.body.data).toEqual([]);
+  });
+
+  it("refuses to register an Admin through the public endpoint", async () => {
+    const res = await api()
+      .post("/api/auth/register")
+      .send({ name: "Mallory", email: uniqueEmail("mallory"), password: PASSWORD, role: "Admin" });
+
+    expect(res.body.success).toBe(false);
+    expect(res.body.errorSources.map((e: { path: string }) => e.path)).toContain("role");
+    expect(await prisma.auth.count({ where: { role: "Admin" } })).toBe(0);
+  });
+
+  it("refuses a second account with the same email", async () => {
+    const email = uniqueEmail("dupe");
+    const body = { name: "Dupe", email, password: PASSWORD, role: "Customer" };
+    expect((await api().post("/api/auth/register").send(body)).status).toBe(201);
+
+    const second = await api().post("/api/auth/register").send(body);
+    expect(second.body.success).toBe(false);
+    expect(await prisma.auth.count({ where: { email } })).toBe(1);
+  });
+
+  it("rejects a wrong password and an unknown email without issuing a token", async () => {
+    const user = await registerAndLogin("Customer");
+
+    const wrongPassword = await api().post("/api/auth/login").send({ email: user.email, password: "nope" });
+    expect(wrongPassword.body.success).toBe(false);
+    expect(wrongPassword.body.data).toBeUndefined();
+
+    const unknown = await api()
+      .post("/api/auth/login")
+      .send({ email: uniqueEmail("ghost"), password: PASSWORD });
+    expect(unknown.body.success).toBe(false);
+    expect(unknown.body.data).toBeUndefined();
+  });
+
+  // Known bug: loginUserService throws a plain Error, so a bad password is a 500.
+  it.fails("answers a wrong password with 401, not 500", async () => {
+    const user = await registerAndLogin("Customer");
+    const res = await api().post("/api/auth/login").send({ email: user.email, password: "nope" });
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("tokens and passwords", () => {
+  it("issues a working access token from a refresh token", async () => {
+    const user = await registerAndLogin("Customer");
+
+    const res = await api().post("/api/auth/refresh-token").send({ refresh_token: user.refreshToken });
+    expect(res.status).toBe(200);
+
+    const orders = await api()
+      .get("/api/order/my-order")
+      .set("Authorization", `Bearer ${res.body.data.token}`);
+    expect(orders.status).toBe(200);
+  });
+
+  it("changes the password: the new one works and the old one stops working", async () => {
+    const user = await registerAndLogin("Customer");
+    const newPassword = "brand-new-pass";
+
+    const res = await api()
+      .post("/api/auth/change-password")
+      .set(user.auth)
+      .send({ oldPassword: PASSWORD, newPassword });
+    expect(res.status).toBe(200);
+
+    await expect(login(user.email, newPassword)).resolves.toMatchObject({ email: user.email });
+    const old = await api().post("/api/auth/login").send({ email: user.email, password: PASSWORD });
+    expect(old.body.success).toBe(false);
+  });
+
+  it("does not change the password when the old one is wrong", async () => {
+    const user = await registerAndLogin("Customer");
+
+    const res = await api()
+      .post("/api/auth/change-password")
+      .set(user.auth)
+      .send({ oldPassword: "wrong", newPassword: "whatever" });
+    expect(res.body.success).toBe(false);
+    await expect(login(user.email)).resolves.toMatchObject({ email: user.email });
+  });
+});
+
+describe("admin user management", () => {
+  let admin: TTestUser;
+
+  beforeAll(async () => {
+    admin = await createAdmin();
+  });
+
+  it("lists users for an admin only, without admins in the list", async () => {
+    const customer = await registerAndLogin("Customer");
+
+    const asAdmin = await api().get("/api/auth").set(admin.auth);
+    expect(asAdmin.status).toBe(200);
+    const emails = asAdmin.body.data.map((u: { email: string }) => u.email);
+    expect(emails).toContain(customer.email);
+    expect(emails).not.toContain(admin.email);
+
+    const asCustomer = await api().get("/api/auth").set(customer.auth);
+    expect(asCustomer.status).toBe(401);
+  });
+
+  it("blocking a user invalidates their token and stops them logging in", async () => {
+    const user = await registerAndLogin("Customer");
+
+    const block = await api()
+      .post(`/api/auth/change-account-status/${user.id}`)
+      .set(admin.auth)
+      .send({ status: "Blocked" });
+    expect(block.status).toBe(200);
+    expect(block.body.data.status).toBe("Blocked");
+
+    const withOldToken = await api().get("/api/order/my-order").set(user.auth);
+    expect(withOldToken.body.success).toBe(false);
+    expect(withOldToken.status).toBe(404);
+
+    const relogin = await api().post("/api/auth/login").send({ email: user.email, password: PASSWORD });
+    expect(relogin.body.success).toBe(false);
+
+    // Unblocking restores access.
+    await api()
+      .post(`/api/auth/change-account-status/${user.id}`)
+      .set(admin.auth)
+      .send({ status: "Active" });
+    await expect(login(user.email)).resolves.toMatchObject({ id: user.id });
+  });
+
+  it("soft-deletes a user: the row stays, but they can't log in and drop out of the list", async () => {
+    const user = await registerAndLogin("Vendor");
+
+    const res = await api().post(`/api/auth/delete-account/${user.id}`).set(admin.auth);
+    expect(res.status).toBe(200);
+
+    const row = await prisma.auth.findUniqueOrThrow({ where: { id: user.id } });
+    expect(row.isDeleted).toBe(true);
+
+    const relogin = await api().post("/api/auth/login").send({ email: user.email, password: PASSWORD });
+    expect(relogin.body.success).toBe(false);
+
+    const list = await api().get("/api/auth").set(admin.auth);
+    expect(list.body.data.map((u: { id: string }) => u.id)).not.toContain(user.id);
+  });
+
+  it("does not let a vendor block another user", async () => {
+    const vendor = await registerAndLogin("Vendor");
+    const victim = await registerAndLogin("Customer");
+
+    const res = await api()
+      .post(`/api/auth/change-account-status/${victim.id}`)
+      .set(vendor.auth)
+      .send({ status: "Blocked" });
+    expect(res.status).toBe(401);
+    const row = await prisma.auth.findUniqueOrThrow({ where: { id: victim.id } });
+    expect(row.status).toBe("Active");
+  });
+});
