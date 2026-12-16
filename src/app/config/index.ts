@@ -39,9 +39,6 @@ const REQUIRED = {
   ACCESS_TOKEN_SECRET_KEY: config.access_token_secret,
   REFRESH_TOKEN_SECRET_KEY: config.refresh_token_secret,
   STRIPE_SECRET_KEY: config.stripe_secret,
-  // Defaults to the sender the app has always used, until SMTP_USER is set.
-  smtp_user: process.env.SMTP_USER || "jamil8305@gmail.com",
-  client_url: process.env.CLIENT_URL || "https://multivendor-ecommerce-frontend-gilt.vercel.app",
 };
 
 // Features degrade without these, so they only warn.

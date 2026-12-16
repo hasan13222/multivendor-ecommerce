@@ -7,11 +7,6 @@ import AppError from "../../errors/AppError";
 import config from "../../config";
 import { sendEmail } from "../../utils/sendEmail";
 import { signResetToken } from "../../utils/resetToken";
-import AppError from "../../errors/AppError"
-import { StatusCodes } from "http-status-codes"
-
-// Compared against when the email is unknown, so that case costs as much as a real check.
-const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", Number(config.bcrypt_salt_rounds) || 10);
 
 // Compared against when the email is unknown, so that case costs as much as a real check.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", Number(config.bcrypt_salt_rounds) || 10);
