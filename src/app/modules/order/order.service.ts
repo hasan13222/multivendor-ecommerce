@@ -1,4 +1,4 @@
-import { OrderStatus, Role } from "@prisma/client";
+import { OrderStatus, PaymentStatus, Role } from "@prisma/client";
 import { StatusCodes } from "http-status-codes";
 import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
@@ -75,15 +75,17 @@ const checkoutIntoDB = async (userId: string, input: TCheckoutInput) => {
  */
 const fulfilPaymentIntoDB = async (paymentIntentId: string, amountReceivedCents: number) => {
   return prisma.$transaction(async (tx) => {
+    // Failed orders are included too: Stripe's word that the intent succeeded wins.
+    const unpaid = { in: ["Pending", "Failed"] as PaymentStatus[] };
     const orders = await tx.order.findMany({
-      where: { paymentIntentId, paymentStatus: "Pending" },
+      where: { paymentIntentId, paymentStatus: unpaid },
       include: { product: { select: { shopId: true } } },
     });
     if (orders.length === 0) return { fulfilled: false };
 
     // The conditional update makes a concurrent second fulfilment a no-op.
     const claimed = await tx.order.updateMany({
-      where: { paymentIntentId, paymentStatus: "Pending" },
+      where: { paymentIntentId, paymentStatus: unpaid },
       data: { paymentStatus: "Paid" },
     });
     if (claimed.count === 0) return { fulfilled: false };
