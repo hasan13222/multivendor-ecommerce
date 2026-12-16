@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Zod for request validation, JWT (`jsonwebtoken`) for auth, bcrypt, Stripe (payment intents), Nodemailer (Gmail SMTP).
 - Deployed on Vercel from the **compiled** `dist/server.js` (see `vercel.json`).
 - Dev server: `npm run dev` (ts-node-dev, port 5000 is hardcoded in `src/server.ts`).
+- Demo data: `npm run seed` runs `prisma/seed.ts` (additive, idempotent upserts with fixed UUIDs; connects via `DIRECT_URL`). All demo logins use password `Demo@123` (`admin@demo.com`, `vendor1-4@demo.com`, `customer1-10@demo.com`). Ask before seeding the `.env` (hosted) database.
 
 ## Architecture
 
