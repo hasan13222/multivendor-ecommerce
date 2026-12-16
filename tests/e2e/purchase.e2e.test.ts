@@ -13,12 +13,34 @@ import {
 
 // Stripe is the only external service on the purchase path. Replace it so the suite
 // never calls the network, and record what the app asked Stripe for.
-const stripeMock = vi.hoisted(() => ({
-  createPaymentIntent: vi.fn(async () => ({ client_secret: "pi_e2e_secret" })),
-}));
+const stripeMock = vi.hoisted(() => {
+  let n = 0;
+  const intents = new Map<string, { id: string; amount: number; status: string; amount_received: number }>();
+  return {
+    intents,
+    create: vi.fn(async (params: { amount: number }) => {
+      const id = `pi_e2e_${++n}`;
+      intents.set(id, { id, amount: params.amount, status: "requires_payment_method", amount_received: 0 });
+      return { id, client_secret: `${id}_secret` };
+    }),
+    retrieve: vi.fn(async (id: string) => intents.get(id)),
+    cancel: vi.fn(async (id: string) => intents.get(id)),
+    /** What Stripe does when the card is charged. */
+    succeed: (id: string) => {
+      const intent = intents.get(id)!;
+      intent.status = "succeeded";
+      intent.amount_received = intent.amount;
+    },
+    constructEvent: vi.fn((body: Buffer, signature: string) => {
+      if (signature !== "valid-signature") throw new Error("bad signature");
+      return JSON.parse(body.toString());
+    }),
+  };
+});
 vi.mock("stripe", () => ({
   default: class {
-    paymentIntents = { create: stripeMock.createPaymentIntent };
+    paymentIntents = { create: stripeMock.create, retrieve: stripeMock.retrieve, cancel: stripeMock.cancel };
+    webhooks = { constructEvent: stripeMock.constructEvent };
   },
 }));
 
@@ -79,28 +101,169 @@ describe("cart", () => {
   });
 });
 
-describe("order, payment and review", () => {
+describe("checkout, payment and review", () => {
   let orderId: string;
 
-  it("a customer places an order and sees it in their orders", async () => {
-    const res = await api().post("/api/order").set(customer.auth).send([{ productId: product.id, qty: 2 }]);
+  it("prices a cart on the server, ignoring any client-side price", async () => {
+    const res = await api()
+      .post("/api/order/quote")
+      .set(customer.auth)
+      .send({ items: [{ productId: product.id, qty: 2, price: 1 }] });
+    expect(res.status).toBe(200);
+    // 2 x $25 = $50, plus 15% VAT
+    expect(res.body.data).toMatchObject({ subtotal: 50, vat: 7.5, discount: 0, total: 57.5 });
+  });
+
+  it("applies an active coupon and rejects an unknown one", async () => {
+    await prisma.coupon.create({ data: { name: "Five", code: "FIVE", discount: 5 } });
+    const ok = await api()
+      .post("/api/order/quote")
+      .set(customer.auth)
+      .send({ items: [{ productId: product.id, qty: 2 }], couponCode: "FIVE" });
+    expect(ok.body.data).toMatchObject({ discount: 5, total: 52.5, couponCode: "FIVE" });
+
+    const bad = await api()
+      .post("/api/order/quote")
+      .set(customer.auth)
+      .send({ items: [{ productId: product.id, qty: 2 }], couponCode: "NOPE" });
+    expect(bad.status).toBe(400);
+  });
+
+  it("refuses more than the stock", async () => {
+    const res = await api()
+      .post("/api/order/quote")
+      .set(customer.auth)
+      .send({ items: [{ productId: product.id, qty: 11 }] });
+    expect(res.status).toBe(409);
+  });
+
+  it("checkout charges the server's total in whole cents and keeps orders pending until paid", async () => {
+    stripeMock.create.mockClear();
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(customer.auth)
+      .send({ items: [{ productId: product.id, qty: 2 }], shipping: { name: "Carla Customer", city: "Dhaka" } });
     expect(res.status).toBe(201);
-    expect(res.body.data.count).toBe(1);
+    expect(res.body.data).toMatchObject({ total: 57.5, clientSecret: expect.any(String) });
+    expect(stripeMock.create).toHaveBeenCalledWith(expect.objectContaining({ amount: 5750, currency: "usd" }));
+
+    // Not paid yet: nothing in the order lists, no transaction, stock untouched.
+    expect((await api().get("/api/order/my-order").set(customer.auth)).body.data).toEqual([]);
+    expect(await prisma.transaction.count()).toBe(0);
+    expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).stock).toBe(10);
+
+    // The client can't fake success: Stripe still says unpaid.
+    const early = await api()
+      .post("/api/order/confirm-payment")
+      .set(customer.auth)
+      .send({ paymentIntentId: res.body.data.paymentIntentId });
+    expect(early.body.data).toMatchObject({ paid: false });
+
+    stripeMock.succeed(res.body.data.paymentIntentId);
+    const confirm = await api()
+      .post("/api/order/confirm-payment")
+      .set(customer.auth)
+      .send({ paymentIntentId: res.body.data.paymentIntentId });
+    expect(confirm.body.data).toMatchObject({ paid: true });
 
     const mine = await api().get("/api/order/my-order").set(customer.auth);
     expect(mine.body.data).toHaveLength(1);
     expect(mine.body.data[0]).toMatchObject({
       userId: customer.id,
       qty: 2,
+      price: 25,
       status: "Processing",
+      paymentStatus: "Paid",
       product: { id: product.id, name: "Kettle" },
     });
     orderId = mine.body.data[0].id;
+
+    expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).stock).toBe(8);
+    const tx = await prisma.transaction.findMany({ where: { userId: customer.id } });
+    expect(tx).toHaveLength(1);
+    expect(tx[0]).toMatchObject({ shopId: shop.id, amount: 58 });
   });
 
-  it("the vendor sees the order for their shop; other vendors don't", async () => {
+  it("the webhook fulfils a payment once, even if confirm already did", async () => {
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(otherCustomer.auth)
+      .send({ items: [{ productId: product.id, qty: 1 }] });
+    const intentId = res.body.data.paymentIntentId;
+    stripeMock.succeed(intentId);
+
+    const event = {
+      type: "payment_intent.succeeded",
+      data: { object: { id: intentId, amount_received: 2875 } },
+    };
+    const send = (signature: string) =>
+      api()
+        .post("/api/order/webhook")
+        .set("stripe-signature", signature)
+        .set("Content-Type", "application/json")
+        .send(JSON.stringify(event));
+
+    expect((await send("forged")).status).toBe(400);
+    expect((await send("valid-signature")).status).toBe(200);
+    expect((await send("valid-signature")).status).toBe(200);
+    await api().post("/api/order/confirm-payment").set(otherCustomer.auth).send({ paymentIntentId: intentId });
+
+    expect(await prisma.order.count({ where: { userId: otherCustomer.id, paymentStatus: "Paid" } })).toBe(1);
+    expect(await prisma.transaction.count({ where: { userId: otherCustomer.id } })).toBe(1);
+    expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).stock).toBe(7);
+  });
+
+  it("a declined card that is retried and then succeeds still places the order", async () => {
+    const buyer = await registerAndLogin("Customer");
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(buyer.auth)
+      .send({ items: [{ productId: product.id, qty: 1 }] });
+    const intentId = res.body.data.paymentIntentId;
+    const webhook = (type: string, amount = 0) =>
+      api()
+        .post("/api/order/webhook")
+        .set("stripe-signature", "valid-signature")
+        .set("Content-Type", "application/json")
+        .send(JSON.stringify({ type, data: { object: { id: intentId, amount_received: amount } } }));
+
+    await webhook("payment_intent.payment_failed");
+    expect(await prisma.order.count({ where: { paymentIntentId: intentId, paymentStatus: "Pending" } })).toBe(1);
+
+    stripeMock.succeed(intentId);
+    await webhook("payment_intent.succeeded", 2875);
+    expect(await prisma.order.count({ where: { paymentIntentId: intentId, paymentStatus: "Paid" } })).toBe(1);
+  });
+
+  it("a cancelled intent marks its orders Failed", async () => {
+    const buyer = await registerAndLogin("Customer");
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(buyer.auth)
+      .send({ items: [{ productId: product.id, qty: 1 }] });
+    await api()
+      .post("/api/order/webhook")
+      .set("stripe-signature", "valid-signature")
+      .set("Content-Type", "application/json")
+      .send(JSON.stringify({ type: "payment_intent.canceled", data: { object: { id: res.body.data.paymentIntentId } } }));
+    expect(await prisma.order.findFirstOrThrow({ where: { userId: buyer.id } })).toMatchObject({ paymentStatus: "Failed" });
+  });
+
+  it("another customer can't confirm someone else's payment", async () => {
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(customer.auth)
+      .send({ items: [{ productId: product.id, qty: 1 }] });
+    const other = await api()
+      .post("/api/order/confirm-payment")
+      .set(otherCustomer.auth)
+      .send({ paymentIntentId: res.body.data.paymentIntentId });
+    expect(other.status).toBe(404);
+  });
+
+  it("the vendor sees the paid order for their shop; other vendors don't", async () => {
     const shopOrders = await api().get("/api/order/my-shop-order").set(vendor.auth);
-    expect(shopOrders.body.data.map((o: { id: string }) => o.id)).toEqual([orderId]);
+    expect(shopOrders.body.data.map((o: { id: string }) => o.id)).toContain(orderId);
 
     const others = await api().get("/api/order/my-shop-order").set(otherVendor.auth);
     expect(others.body.data).toEqual([]);
@@ -111,7 +274,7 @@ describe("order, payment and review", () => {
     expect(res.status).toBe(200);
 
     const mine = await api().get("/api/order/my-order").set(customer.auth);
-    expect(mine.body.data[0].status).toBe("Delivered");
+    expect(mine.body.data.find((o: { id: string }) => o.id === orderId).status).toBe("Delivered");
   });
 
   it("does not let an unrelated customer change someone else's order", async () => {
@@ -119,33 +282,15 @@ describe("order, payment and review", () => {
     expect(res.body.success).toBe(false);
   });
 
-  it("payment creates a Stripe intent in cents and records a transaction for the shop", async () => {
-    stripeMock.createPaymentIntent.mockClear();
-
-    const res = await api()
-      .post("/api/order/payment")
-      .set(customer.auth)
-      .send({ amount: 57.5, name: "Carla Customer", productId: product.id });
-    expect(res.status).toBe(200);
-    expect(res.body.data.clientSecret).toBe("pi_e2e_secret");
-    expect(stripeMock.createPaymentIntent).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 5750, currency: "usd" }),
-    );
-
-    const tx = await prisma.transaction.findMany({ where: { userId: customer.id } });
-    expect(tx).toHaveLength(1);
-    expect(tx[0]).toMatchObject({ shopId: shop.id });
-  });
-
   it("transactions show up for the customer, the shop's vendor and the admin", async () => {
     const mine = await api().get("/api/transaction/my-transaction").set(customer.auth);
     expect(mine.body.data).toHaveLength(1);
 
     const shopTx = await api().get(`/api/transaction/my-shop-transaction/${shop.id}`).set(vendor.auth);
-    expect(shopTx.body.data).toHaveLength(1);
+    expect(shopTx.body.data).toHaveLength(3);
 
     const all = await api().get("/api/transaction").set(admin.auth);
-    expect(all.body.data).toHaveLength(1);
+    expect(all.body.data).toHaveLength(3);
 
     const asCustomer = await api().get("/api/transaction").set(customer.auth);
     expect(asCustomer.status).toBe(401);
@@ -171,12 +316,13 @@ describe("order, payment and review", () => {
   });
 
   it("a customer who never bought the product cannot review it", async () => {
+    const intruder = await registerAndLogin("Customer");
     const res = await api()
       .post("/api/review")
-      .set(otherCustomer.auth)
+      .set(intruder.auth)
       .send({ productId: product.id, orderId, rating: 1, description: "Never bought it" });
     expect(res.body.success).toBe(false);
-    expect(await prisma.review.count({ where: { userId: otherCustomer.id } })).toBe(0);
+    expect(await prisma.review.count({ where: { userId: intruder.id } })).toBe(0);
   });
 });
 

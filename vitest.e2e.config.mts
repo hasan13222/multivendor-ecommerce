@@ -25,6 +25,7 @@ export default defineConfig({
       // Low bcrypt cost keeps the suite fast.
       SALT: "4",
       STRIPE_SECRET_KEY: "sk_test_dummy",
+      STRIPE_WEBHOOK_SECRET: "whsec_test",
       SMTP_PASSWORD: "unused",
     },
   },

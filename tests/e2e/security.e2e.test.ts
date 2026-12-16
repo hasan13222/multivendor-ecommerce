@@ -42,11 +42,14 @@ const tokenFromLastEmail = () => {
 };
 
 describe("password reset", () => {
-  it("sends a reset email to a known address", async () => {
+  it("answers the same way for known and unknown emails", async () => {
     mail.sendEmail.mockClear();
-    const res = await api().post("/api/auth/forget-password").send({ email: customer.email });
+    const known = await api().post("/api/auth/forget-password").send({ email: customer.email });
+    const unknown = await api().post("/api/auth/forget-password").send({ email: uniqueEmail("ghost") });
 
-    expect(res.status).toBe(200);
+    expect(known.status).toBe(200);
+    expect(unknown.status).toBe(200);
+    expect(known.body.message).toBe(unknown.body.message);
     expect(mail.sendEmail).toHaveBeenCalledTimes(1);
     expect(mail.sendEmail.mock.calls[0][0]).toBe(customer.email);
   });
@@ -169,10 +172,18 @@ describe("ownership", () => {
     expect(again.status).toBe(409);
   });
 
-  it("rejects an empty order or a zero quantity", async () => {
-    expect((await api().post("/api/order").set(customer.auth).send([])).status).toBe(400);
-    const zero = await api().post("/api/order").set(customer.auth).send([{ productId: "x", qty: 0 }]);
+  it("rejects an empty checkout or a zero quantity", async () => {
+    expect((await api().post("/api/order/checkout").set(customer.auth).send({ items: [] })).status).toBe(400);
+    const zero = await api()
+      .post("/api/order/checkout")
+      .set(customer.auth)
+      .send({ items: [{ productId: "x", qty: 0 }] });
     expect(zero.status).toBe(400);
+  });
+
+  it("no longer accepts unpaid orders or client-priced payments", async () => {
+    expect((await api().post("/api/order").set(customer.auth).send([])).status).toBe(404);
+    expect((await api().post("/api/order/payment").set(customer.auth).send({ amount: 1 })).status).toBe(404);
   });
 });
 

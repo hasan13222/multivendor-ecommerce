@@ -6,13 +6,27 @@ import { orderController } from "./order.controller";
 
 const router = express.Router();
 
+// POST /order/webhook is mounted in app.ts, before express.json(), because Stripe's
+// signature check needs the raw body.
+
 router.post(
-  "/",
+  "/quote",
   verifyToken(),
-  validateRequest(orderValidations.createOrderValidationSchema),
-  orderController.createOrder
+  validateRequest(orderValidations.quoteValidationSchema),
+  orderController.getQuote
 );
-router.post("/payment", verifyToken(), orderController.orderPayment);
+router.post(
+  "/checkout",
+  verifyToken(),
+  validateRequest(orderValidations.checkoutValidationSchema),
+  orderController.checkout
+);
+router.post(
+  "/confirm-payment",
+  verifyToken(),
+  validateRequest(orderValidations.confirmPaymentValidationSchema),
+  orderController.confirmPayment
+);
 router.get("/my-order", verifyToken(), orderController.getMyOrder);
 router.get("/my-shop-order", verifyToken(), orderController.getMyShopOrder);
 router.patch(
