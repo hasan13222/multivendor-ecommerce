@@ -22,7 +22,9 @@ describe("verifyToken", () => {
 describe("validateRequest", () => {
   it("returns zod errorSources for an invalid login body", async () => {
     const res = await request(app).post("/api/auth/login").send({ email: "not-an-email" });
+    expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe("Validation error");
     const paths = res.body.errorSources.map((e: { path: string }) => e.path);
     expect(paths).toEqual(expect.arrayContaining(["email", "password"]));
   });

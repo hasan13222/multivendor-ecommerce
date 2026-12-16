@@ -18,12 +18,15 @@ function handleZodError(err) {
 }
 const globalErrorHandler = (err, req, res, next) => {
     if (err) {
-        const statusCode = err.statusCode || http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR;
-        const message = err.message || "Something went wrong";
+        let statusCode = err.statusCode || http_status_codes_1.StatusCodes.INTERNAL_SERVER_ERROR;
+        let message = err.message || "Something went wrong";
         let errorSources = [
             { path: "", message: "Something went wrong" },
         ];
         if (err instanceof zod_1.ZodError) {
+            // A bad request body is the client's fault: 400, not 500. ZodError's own message is raw JSON.
+            statusCode = http_status_codes_1.StatusCodes.BAD_REQUEST;
+            message = "Validation error";
             errorSources = handleZodError(err);
         }
         return res.status(statusCode).json({
