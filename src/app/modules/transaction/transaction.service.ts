@@ -1,3 +1,6 @@
+import { StatusCodes } from "http-status-codes";
+import AppError from "../../errors/AppError";
+import { assertCanManageShop, TActor } from "../../utils/shopAccess";
 import { prisma } from "../../constants/prismaClient";
 
 const getAllTransactionFromDB = async () => {
@@ -19,7 +22,14 @@ const getMyTransactionFromDB = async (userId: string) => {
   return result;
 };
 
-const getMyShopTransactionFromDB = async (shopId: string) => {
+/** Only the vendor who owns the shop (or an admin) may see its transactions. */
+const getMyShopTransactionFromDB = async (actor: TActor, shopId: string) => {
+  const shop = await prisma.shop.findUnique({ where: { id: shopId } });
+  if (!shop) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Shop not found");
+  }
+  assertCanManageShop(actor, shop.userId, "You can only see your own shop's transactions");
+
   const result = await prisma.transaction.findMany({
     where: {
       shopId: shopId,

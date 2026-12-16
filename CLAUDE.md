@@ -18,7 +18,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Each new module's router must be registered in the `moduleRouters` array in `src/app/routes/index.ts`.
 - Layering: route → middleware (`verifyToken`, `validateRequest`) → controller → service → Prisma. Only services talk to Prisma; controllers handle HTTP only.
 - Use the shared Prisma client from `src/app/constants/prismaClient.ts`; never create another `new PrismaClient()`.
-- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`.
+- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. Optional: `CLIENT_URL` (frontend origin, used in reset links).
+- Password reset uses single-use tokens from `utils/resetToken.ts`, accepted only by `verifyResetToken()`; `verifyToken` rejects them.
 - Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`). `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
 
 ## Conventions
@@ -27,7 +28,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Errors: `throw new AppError(StatusCodes.X, "message")`. Let `globalErrorHandler` format them; don't build error JSON in controllers.
 - Each module exports one object per layer: `export const <name>Routes = router`, `<name>Controller = { ... }`, `<name>Services = { ... }`, `<name>Validations = { ... }`.
 - Service function names end with their DB action, e.g. `createOrderIntoDB`, `getMyOrderFromDB`.
-- Zod schemas wrap the payload in `body`: `z.object({ body: ... })`. `validateRequest` only parses `req.body`, so it won't validate params or query.
+- Zod schemas wrap the payload in `body` (and optionally `query`): `z.object({ body: ... })`. `validateRequest` replaces `req.body`/`req.query` with the parsed result, so unknown keys are stripped: list every field a route accepts. It doesn't validate params.
+- Never take an owner id (`userId`) from the body: use `req.user.id`. Use `assertCanManageShop` (`utils/shopAccess.ts`) for vendor-or-admin shop ownership.
+- Rich-text HTML (e.g. `long_description`) must go through `sanitizeRichText` before it is saved.
 - List queries usually sort by `orderBy: { createdAt: "desc" }`.
 - Schema changes: edit `prisma/schema.prisma`, then `npx prisma migrate dev --name <snake_case_description>`. Never edit an existing migration under `prisma/migrations/`.
 

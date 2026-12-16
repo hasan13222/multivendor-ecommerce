@@ -100,20 +100,17 @@ const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const result = await authServices.sendLinkToEmail(req.body);
   return sendResponse(res, {
     status: StatusCodes.OK,
-    message: 'Password changed successfully',
+    message: "If an account exists for that email, a password reset link has been sent.",
     data: result,
   });
 });
 
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
-  const useremail = req.user.email as string;
-  const result = await authServices.setForgottenPasswordIntoDB(
-    useremail,
-    req.body,
-  );
+  // req.user is set by verifyResetToken from the emailed token.
+  const result = await authServices.setForgottenPasswordIntoDB(req.user.id, req.body.newPassword);
   return sendResponse(res, {
     status: StatusCodes.OK,
-    message: 'Password changed successfully',
+    message: "Password changed successfully",
     data: result,
   });
 });

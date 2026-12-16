@@ -3,6 +3,7 @@ import { authController } from "./auth.controller";
 import { validateRequest } from "../../middleware/validateRequest";
 import { authValidations } from "./auth.validation";
 import { verifyToken } from "../../middleware/verifyToken";
+import { verifyResetToken } from "../../middleware/verifyResetToken";
 
 const router = express.Router();
 
@@ -36,6 +37,6 @@ router.post(
   authController.deleteUser
 );
 router.post('/forget-password', validateRequest(authValidations.forgetPasswordValidationSchema), authController.forgetPassword)
-router.post('/reset-password', verifyToken(), validateRequest(authValidations.resetPasswordValidationSchema), authController.resetPassword)
+router.post('/reset-password', verifyResetToken(), validateRequest(authValidations.resetPasswordValidationSchema), authController.resetPassword)
 
 export const authRoutes = router;

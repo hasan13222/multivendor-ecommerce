@@ -75,7 +75,11 @@ const orderPayment = catchAsync(async (req: Request, res: Response) => {
 });
 
 const changeOrderStatus = catchAsync(async (req: Request, res: Response) => {
-  const result = await orderServices.changeOrderStatusIntoDb(req.params.id, req.body);
+  const result = await orderServices.changeOrderStatusIntoDb(
+    { id: req.user.id, role: req.user.role },
+    req.params.id,
+    req.body.status
+  );
 
   sendResponse(res, {
     status: StatusCodes.OK,
