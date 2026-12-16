@@ -5,6 +5,8 @@ import jwt from "jsonwebtoken";
 import config from "../../config";
 import { sendEmail } from "../../utils/sendEmail";
 import { signResetToken } from "../../utils/resetToken";
+import AppError from "../../errors/AppError"
+import { StatusCodes } from "http-status-codes"
 
 // Every field of Auth except the password hash, which must never leave the server.
 const safeUserSelect = {
@@ -105,7 +107,7 @@ const sendLinkToEmail = async (payload: { email: string }) => {
     where: { email: payload.email, isDeleted: false, status: "Active" },
   });
   if (!user) {
-    throw new Error("User not found with this email")
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found with this email")
   }
 
   const token = signResetToken(user.id, user.password);
