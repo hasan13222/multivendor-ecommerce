@@ -4,8 +4,10 @@ import { sendResponse } from "../../utils/sendResponse";
 import { Request, Response } from "express";
 import { shopServices } from "./shop.service";
 
+const actor = (req: Request) => ({ id: req.user.id as string, role: req.user.role });
+
 const createShop = catchAsync(async (req: Request, res: Response) => {
-  const result = await shopServices.createShopIntoDB({...req.body, userId: req.user.id});
+  const result = await shopServices.createShopIntoDB(req.user.id, req.body);
 
   sendResponse(res, {
     status: StatusCodes.CREATED,
@@ -62,7 +64,7 @@ const getAllShop = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getMyShop = catchAsync(async (req: Request, res: Response) => {
-  const result = await shopServices.getMyShopFromDB(req.user.email);
+  const result = await shopServices.getMyShopFromDB(req.user.id);
 
   sendResponse(res, {
     status: StatusCodes.OK,
@@ -83,7 +85,7 @@ const getSingleShop = catchAsync(async (req: Request, res: Response) => {
 
 const updateShop = catchAsync(async (req: Request, res: Response) => {
   const result = await shopServices.updateShopIntoDB(
-    req.user.email,
+    actor(req),
     req.params.id,
     req.body
   );
@@ -97,7 +99,7 @@ const updateShop = catchAsync(async (req: Request, res: Response) => {
 
 const deleteShop = catchAsync(async (req: Request, res: Response) => {
   const result = await shopServices.deleteShopFromDB(
-    req.user.email,
+    actor(req),
     req.params.id
   );
 

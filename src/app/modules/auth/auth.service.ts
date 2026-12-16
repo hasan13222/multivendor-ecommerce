@@ -159,7 +159,20 @@ const setForgottenPasswordIntoDB = async (userId: string, newPassword: string) =
   return result;
 };
 
+/** Admin actions on accounts. Admin accounts can't be blocked or deleted through the API. */
+const findManagedUser = async (id: string) => {
+  const user = await prisma.auth.findFirst({ where: { id, isDeleted: false } });
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+  if (user.role === "Admin") {
+    throw new AppError(StatusCodes.FORBIDDEN, "Admin accounts can't be changed here");
+  }
+  return user;
+};
+
 const changeStatusIntoDb = async (id: string, status: Status) => {
+  await findManagedUser(id);
   const result = await prisma.auth.update({
     where: { id },
     data: { status },
@@ -170,6 +183,7 @@ const changeStatusIntoDb = async (id: string, status: Status) => {
 };
 
 const softDeleteUserIntoDb = async (id: string) => {
+  await findManagedUser(id);
   const result = await prisma.auth.update({
     where: { id },
     data: { isDeleted: true },

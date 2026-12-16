@@ -34,7 +34,39 @@ const cartProductsValidationSchema = z.object({
   body: z.array(z.string().min(1)).max(100),
 });
 
+// Query-string values arrive as strings. Empty values (the storefront sends `category=`)
+// mean "no filter"; anything else must be a valid number.
+const optionalNumber = z.preprocess(
+  (value) => (value === "" || value === undefined ? undefined : Number(value)),
+  z.number().finite().min(0).optional()
+);
+
+export const MAX_PRODUCT_LIMIT = 1000;
+
+const productListQuerySchema = z.object({
+  query: z.object({
+    searchTerm: z.string().max(100).optional(),
+    category: z.string().max(100).optional(),
+    minPrice: optionalNumber,
+    maxPrice: optionalNumber,
+    limit: z.preprocess(
+      (value) => (value === "" || value === undefined ? undefined : Number(value)),
+      z.number().int().min(1).optional()
+    ).transform((value) => (value === undefined ? undefined : Math.min(value, MAX_PRODUCT_LIMIT))),
+    page: z.preprocess(
+      (value) => (value === "" || value === undefined ? undefined : Number(value)),
+      z.number().int().min(1).optional()
+    ),
+  }),
+});
+
+const shopProductQuerySchema = z.object({
+  query: productListQuerySchema.shape.query.pick({ limit: true }),
+});
+
 export const productValidations = {
+  productListQuerySchema,
+  shopProductQuerySchema,
   createProductValidationSchema,
   updateProductValidationSchema,
   cartProductsValidationSchema,

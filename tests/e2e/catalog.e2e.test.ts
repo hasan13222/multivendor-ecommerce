@@ -48,7 +48,7 @@ describe("shops", () => {
 
   it("only the owner can update a shop", async () => {
     const other = await api().patch(`/api/shop/${shop.id}`).set(otherVendor.auth).send({ name: "Hijacked" });
-    expect(other.status).toBe(409);
+    expect(other.status).toBe(403);
 
     const owner = await api()
       .patch(`/api/shop/${shop.id}`)
