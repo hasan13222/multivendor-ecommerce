@@ -68,6 +68,36 @@ describe("categories", () => {
     expect(list.status).toBe(200);
     expect(list.body.data.map((c: { name: string }) => c.name).sort()).toEqual(["Books", "Electronics"]);
   });
+
+  it("an admin can set, change and remove a category image", async () => {
+    const created = await api()
+      .post("/api/category")
+      .set(admin.auth)
+      .send({ name: "Toys", image: "https://i.ibb.co/a/toys.png" });
+    expect(created.status).toBe(201);
+    expect(created.body.data).toMatchObject({ name: "Toys", image: "https://i.ibb.co/a/toys.png" });
+    const toysId = created.body.data.id;
+
+    const badImage = await api().patch(`/api/category/${toysId}`).set(admin.auth).send({ image: "toys.png" });
+    expect(badImage.status).toBe(400);
+    expect(badImage.body.success).toBe(false);
+    expect(badImage.body.errorSources.map((e: { path: string }) => e.path)).toEqual(["image"]);
+
+    const changed = await api()
+      .patch(`/api/category/${toysId}`)
+      .set(admin.auth)
+      .send({ image: "https://i.ibb.co/b/toys.png" });
+    expect(changed.status).toBe(200);
+    expect(changed.body.data).toMatchObject({ name: "Toys", image: "https://i.ibb.co/b/toys.png" });
+
+    const list = await api().get("/api/category");
+    expect(list.body.data.find((c: { id: string }) => c.id === toysId).image).toBe("https://i.ibb.co/b/toys.png");
+
+    const cleared = await api().patch(`/api/category/${toysId}`).set(admin.auth).send({ image: null });
+    expect(cleared.body.data).toMatchObject({ name: "Toys", image: null });
+
+    await api().delete(`/api/category/${toysId}`).set(admin.auth);
+  });
 });
 
 describe("products", () => {
@@ -136,6 +166,7 @@ describe("products", () => {
       .post("/api/product")
       .set(vendor.auth)
       .send({ shopId: shop.id, name: "No price" });
+    expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
     const paths = res.body.errorSources.map((e: { path: string }) => e.path);
     expect(paths).toEqual(expect.arrayContaining(["categoryId", "price", "stock"]));

@@ -11,12 +11,18 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.categoryServices = void 0;
 const prismaClient_1 = require("../../constants/prismaClient");
+// validateRequest doesn't strip unknown keys, so only known fields are passed to Prisma.
 const createCategoryIntoDB = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prismaClient_1.prisma.category.create({ data: payload });
+    const result = yield prismaClient_1.prisma.category.create({
+        data: { name: payload.name, image: payload.image },
+    });
     return result;
 });
 const updateCategoryIntoDB = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield prismaClient_1.prisma.category.update({ where: { id }, data: payload });
+    const result = yield prismaClient_1.prisma.category.update({
+        where: { id },
+        data: { name: payload.name, image: payload.image },
+    });
     return result;
 });
 const deleteCategoryIntoDB = (id) => __awaiter(void 0, void 0, void 0, function* () {
