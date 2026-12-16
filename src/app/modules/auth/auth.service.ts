@@ -1,12 +1,17 @@
 import { Auth, Prisma, Status } from "@prisma/client";
 import { prisma } from "../../constants/prismaClient";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { StatusCodes } from "http-status-codes";
+import AppError from "../../errors/AppError";
 import config from "../../config";
 import { sendEmail } from "../../utils/sendEmail";
 import { signResetToken } from "../../utils/resetToken";
 import AppError from "../../errors/AppError"
 import { StatusCodes } from "http-status-codes"
+
+// Compared against when the email is unknown, so that case costs as much as a real check.
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", Number(config.bcrypt_salt_rounds) || 10);
 
 // Every field of Auth except the password hash, which must never leave the server.
 const safeUserSelect = {
@@ -42,16 +47,19 @@ type TChangePassword = {
 };
 
 const changePasswordIntoDb = async (payload: TChangePassword) => {
-  const user = await prisma.auth.findFirstOrThrow({
-    where: { email: payload.email },
+  const user = await prisma.auth.findFirst({
+    where: { email: payload.email, isDeleted: false, status: "Active" },
   });
+  if (!user) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+  }
 
   const isPasswordMatched = await bcrypt.compare(
     payload.oldPassword,
     user.password
   );
   if (!isPasswordMatched) {
-    throw new Error("Old Password not matched");
+    throw new AppError(StatusCodes.BAD_REQUEST, "Old password is incorrect");
   }
 
   const result = await prisma.auth.update({
@@ -67,16 +75,15 @@ const loginUserService = async (payload: {
   email: string;
   password: string;
 }) => {
-  const user = await prisma.auth.findFirstOrThrow({
+  const user = await prisma.auth.findFirst({
     where: { email: payload.email, isDeleted: false, status: "Active" },
   });
 
-  const isPasswordMatched = await bcrypt.compare(
-    payload.password,
-    user.password
-  );
-  if (!isPasswordMatched) {
-    throw new Error("Password not matched");
+  // Same answer (and similar timing) for an unknown email and a wrong password,
+  // so login can't be used to find out which emails have accounts.
+  const isPasswordMatched = await bcrypt.compare(payload.password, user?.password ?? DUMMY_HASH);
+  if (!user || !isPasswordMatched) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid email or password");
   }
   const jwtPayload = {
     role: user.role,
@@ -102,6 +109,29 @@ const loginUserService = async (payload: {
  * Emails a single-use reset link. Always resolves the same way whether or not the email
  * is registered, so the endpoint can't be used to find out who has an account.
  */
+/** Issues a new access token for a valid refresh token whose user is still active. */
+const refreshAccessToken = async (refreshToken: string) => {
+  let decoded: JwtPayload;
+  try {
+    decoded = jwt.verify(refreshToken, config.refresh_token_secret as string) as JwtPayload;
+  } catch {
+    throw new AppError(StatusCodes.FORBIDDEN, "You are not authorized");
+  }
+
+  const user = await prisma.auth.findFirst({
+    where: { email: decoded.email, isDeleted: false, status: "Active" },
+  });
+  if (!user) {
+    throw new AppError(StatusCodes.FORBIDDEN, "You are not authorized");
+  }
+
+  // Use the current role, not the one in the old token.
+  const token = jwt.sign({ role: user.role, email: user.email }, config.access_token_secret as string, {
+    expiresIn: config.access_token_expires_in,
+  });
+  return { token };
+};
+
 const sendLinkToEmail = async (payload: { email: string }) => {
   const user = await prisma.auth.findFirst({
     where: { email: payload.email, isDeleted: false, status: "Active" },
@@ -157,6 +187,7 @@ export const authServices = {
   registerUserIntoDb,
   changePasswordIntoDb,
   loginUserService,
+  refreshAccessToken,
   changeStatusIntoDb,
   softDeleteUserIntoDb,
   sendLinkToEmail,

@@ -43,7 +43,7 @@ describe("shops", () => {
 
   it("a customer cannot create a shop", async () => {
     const res = await api().post("/api/shop").set(customer.auth).send({ name: "Nope" });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
   });
 
   it("only the owner can update a shop", async () => {
@@ -62,7 +62,7 @@ describe("shops", () => {
 describe("categories", () => {
   it("only an admin can create categories, and anyone can list them", async () => {
     const asVendor = await api().post("/api/category").set(vendor.auth).send({ name: "Toys" });
-    expect(asVendor.status).toBe(401);
+    expect(asVendor.status).toBe(403);
 
     const list = await api().get("/api/category");
     expect(list.status).toBe(200);
@@ -210,7 +210,7 @@ describe("products", () => {
       .post("/api/product")
       .set(customer.auth)
       .send({ shopId: shop.id, categoryId: books.id, name: "X", code: "X", price: 1, discount: 0, stock: 1 });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
   });
 
   it("does not let a vendor add a product to another vendor's shop", async () => {
@@ -249,7 +249,7 @@ describe("blacklisted shops", () => {
       .patch(`/api/shop/change-shop-status/${shop.id}`)
       .set(vendor.auth)
       .send({ status: "Black" });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
   });
 });
 

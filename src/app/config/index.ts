@@ -15,5 +15,7 @@ export default {
   stripe_secret: process.env.STRIPE_SECRET_KEY,
   stripe_webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
   smtp_password: process.env.SMTP_PASSWORD,
+  // Defaults to the sender the app has always used, until SMTP_USER is set.
+  smtp_user: process.env.SMTP_USER || "jamil8305@gmail.com",
   client_url: process.env.CLIENT_URL || "https://multivendor-ecommerce-frontend-gilt.vercel.app",
 };

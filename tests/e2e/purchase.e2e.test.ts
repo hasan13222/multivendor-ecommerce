@@ -293,7 +293,7 @@ describe("checkout, payment and review", () => {
     expect(all.body.data).toHaveLength(3);
 
     const asCustomer = await api().get("/api/transaction").set(customer.auth);
-    expect(asCustomer.status).toBe(401);
+    expect(asCustomer.status).toBe(403);
   });
 
   it("a customer reviews a product they bought, and the review is public", async () => {

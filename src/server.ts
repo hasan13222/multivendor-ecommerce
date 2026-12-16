@@ -1,36 +1,20 @@
-import app from './app';
-import { Server } from 'http';
-// import config from './app/config';
+import app from "./app";
+import { Server } from "http";
+import config from "./app/config";
 
-let server: Server;
-main().catch((err) => console.log(err));
-
-async function main() {
-  try {   
-
-    server = app.listen(5000, () => {
-      console.log(`Multi Vendor Ecommerce is listening on port ${5000}`);
-    });
-  } catch (error) {
-    console.log({
-      project_url: 'process.cwd()',
-      message: 'failed to connect',
-      error: error,
-    });
-  }
-}
-
-process.on('unhandledRejection', () => {
-  console.log('unhandledRejection. shutting down server');
-  if (server) {
-    server.close(() => {
-      process.exit(1);
-    });
-  }
-  process.exit(1);
+const port = Number(config.port) || 5000;
+const server: Server = app.listen(port, () => {
+  console.log(`Multi Vendor Ecommerce is listening on port ${port}`);
 });
 
-process.on('uncaughtException', () => {
-  console.log('uncaughtException. shutting down');
-  process.exit(1);
+// A stray rejected promise should be logged, not take the whole server down.
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection", reason);
+});
+
+// After an uncaught exception the process state is unknown: close cleanly, then exit.
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception, shutting down", error);
+  server.close(() => process.exit(1));
+  setTimeout(() => process.exit(1), 5000).unref();
 });
