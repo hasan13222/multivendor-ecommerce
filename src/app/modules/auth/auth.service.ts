@@ -104,7 +104,9 @@ const sendLinkToEmail = async (payload: { email: string }) => {
   const user = await prisma.auth.findFirst({
     where: { email: payload.email, isDeleted: false, status: "Active" },
   });
-  if (!user) return null;
+  if (!user) {
+    throw new Error("User not found with this email")
+  }
 
   const token = signResetToken(user.id, user.password);
   const resetLink = `${config.client_url}/reset-password?token=${encodeURIComponent(token)}`;
