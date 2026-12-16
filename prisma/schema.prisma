@@ -46,6 +46,8 @@ model Shop {
   Product      Product[]
   followedShop followedShop[]
   Transaction  Transaction[]
+
+  @@index([userId])
 }
 
 enum ShopStatus {
@@ -59,6 +61,8 @@ model Coupon {
   code     String
   discount Int
   status   CouponStatus @default(Active)
+
+  @@index([code])
 }
 
 enum CouponStatus {
@@ -74,6 +78,7 @@ model followedShop {
   shop Shop @relation(fields: [shopId], references: [id])
 
   @@id([userId, shopId])
+  @@index([shopId])
 }
 
 model Category {
@@ -101,6 +106,9 @@ model Product {
   Cart             Cart[]
   Reviews          Review[]
   Order            Order[]
+
+  @@index([shopId])
+  @@index([categoryId])
 }
 
 enum DiscountType {
@@ -120,15 +128,31 @@ model Cart {
 }
 
 model Order {
-  id        String      @id @default(uuid())
-  userId    String
-  productId String
-  qty       Int
-  status    OrderStatus @default(Processing)
-  createdAt DateTime    @default(now())
-  user      Auth        @relation(fields: [userId], references: [id])
-  product   Product     @relation(fields: [productId], references: [id])
-  Review    Review?
+  id              String        @id @default(uuid())
+  userId          String
+  productId       String
+  qty             Int
+  /// Unit price when the order was placed, so later price changes don't rewrite history.
+  /// Null for orders placed before this column existed.
+  price           Int?
+  status          OrderStatus   @default(Processing)
+  /// Orders start Pending at checkout and become Paid when Stripe confirms the payment.
+  paymentStatus   PaymentStatus @default(Paid)
+  paymentIntentId String?
+  createdAt       DateTime      @default(now())
+  user            Auth          @relation(fields: [userId], references: [id])
+  product         Product       @relation(fields: [productId], references: [id])
+  Review          Review?
+
+  @@index([userId])
+  @@index([productId])
+  @@index([paymentIntentId])
+}
+
+enum PaymentStatus {
+  Pending
+  Paid
+  Failed
 }
 
 enum OrderStatus {
@@ -148,16 +172,23 @@ model Review {
   user        Auth     @relation(fields: [userId], references: [id])
   product     Product  @relation(fields: [productId], references: [id])
   order       Order?   @relation(fields: [orderId], references: [id])
+
+  @@index([productId])
 }
 
 model Transaction {
-  id        String   @id @default(uuid())
-  userId    String
-  shopId    String
-  amount    Int
-  createdAt DateTime @default(now())
-  user      Auth     @relation(fields: [userId], references: [id])
-  shop      Shop     @relation(fields: [shopId], references: [id])
+  id              String   @id @default(uuid())
+  userId          String
+  shopId          String
+  amount          Int
+  paymentIntentId String?
+  createdAt       DateTime @default(now())
+  user            Auth     @relation(fields: [userId], references: [id])
+  shop            Shop     @relation(fields: [shopId], references: [id])
+
+  @@unique([paymentIntentId, shopId])
+  @@index([userId])
+  @@index([shopId])
 }
 
 model Contact {

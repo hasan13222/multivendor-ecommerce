@@ -13,6 +13,7 @@ export default {
   access_token_expires_in: process.env.ACCESS_TOKEN_EXPIRY_TIME,
   refresh_token_expires_in: process.env.REFRESH_TOKEN_EXPIRY_TIME,
   stripe_secret: process.env.STRIPE_SECRET_KEY,
+  stripe_webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
   smtp_password: process.env.SMTP_PASSWORD,
   client_url: process.env.CLIENT_URL || "https://multivendor-ecommerce-frontend-gilt.vercel.app",
 };

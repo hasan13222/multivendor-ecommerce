@@ -139,8 +139,9 @@ describe("ownership", () => {
 
   it("a customer can cancel their own processing order but not mark it delivered", async () => {
     const product = await createProduct(vendor, { shopId: shop.id, categoryId: category.id, name: "Order Item", price: 4 });
-    await api().post("/api/order").set(customer.auth).send([{ productId: product.id, qty: 1 }]);
-    const order = await prisma.order.findFirstOrThrow({ where: { userId: customer.id, productId: product.id } });
+    const order = await prisma.order.create({
+      data: { userId: customer.id, productId: product.id, qty: 1, price: 4, paymentStatus: "Paid" },
+    });
 
     const deliver = await api().patch(`/api/order/${order.id}`).set(customer.auth).send({ status: "Delivered" });
     expect(deliver.status).toBe(403);
@@ -152,10 +153,18 @@ describe("ownership", () => {
     expect(again.status).toBe(409);
   });
 
-  it("rejects an empty order or a zero quantity", async () => {
-    expect((await api().post("/api/order").set(customer.auth).send([])).status).toBe(400);
-    const zero = await api().post("/api/order").set(customer.auth).send([{ productId: "x", qty: 0 }]);
+  it("rejects an empty checkout or a zero quantity", async () => {
+    expect((await api().post("/api/order/checkout").set(customer.auth).send({ items: [] })).status).toBe(400);
+    const zero = await api()
+      .post("/api/order/checkout")
+      .set(customer.auth)
+      .send({ items: [{ productId: "x", qty: 0 }] });
     expect(zero.status).toBe(400);
+  });
+
+  it("no longer accepts unpaid orders or client-priced payments", async () => {
+    expect((await api().post("/api/order").set(customer.auth).send([])).status).toBe(404);
+    expect((await api().post("/api/order/payment").set(customer.auth).send({ amount: 1 })).status).toBe(404);
   });
 });
 

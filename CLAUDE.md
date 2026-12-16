@@ -18,9 +18,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Each new module's router must be registered in the `moduleRouters` array in `src/app/routes/index.ts`.
 - Layering: route → middleware (`verifyToken`, `validateRequest`) → controller → service → Prisma. Only services talk to Prisma; controllers handle HTTP only.
 - Use the shared Prisma client from `src/app/constants/prismaClient.ts`; never create another `new PrismaClient()`.
-- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. Optional: `CLIENT_URL` (frontend origin, used in reset links).
+- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. Optional: `CLIENT_URL` (frontend origin, used in reset links), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`).
 - Password reset uses single-use tokens from `utils/resetToken.ts`, accepted only by `verifyResetToken()`; `verifyToken` rejects them.
 - Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`). `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
+
+## Checkout
+
+- The server prices every order (`order/order.pricing.ts`): current product prices, 15% VAT and the coupon, in integer cents. Never accept prices or totals from the client.
+- `POST /order/quote` prices a cart; `POST /order/checkout` creates the Stripe PaymentIntent and `Pending` orders; `POST /order/confirm-payment` and the Stripe webhook (`POST /api/order/webhook`, mounted in `app.ts` before `express.json()` because it needs the raw body) call `fulfilPaymentIntoDB`, which is idempotent: it marks orders `Paid`, takes stock and records one transaction per shop.
+- Order lists only show `paymentStatus: "Paid"` orders. Use the shared `stripe` client from `utils/stripe.ts`.
 
 ## Conventions
 
@@ -58,7 +64,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - E2E tests live in `tests/e2e/*.e2e.test.ts` and run with `npm run test:e2e` (config: `vitest.e2e.config.mts`; `npm test` excludes them). They drive the real app against a real Postgres database:
   - Set `E2E_DATABASE_URL` to a **disposable** database whose name contains `test` (e.g. `postgresql://postgres:postgres@localhost:5432/ecommerce_test`). `tests/e2e/globalSetup.ts` refuses any other name, runs `prisma migrate deploy`, and each file truncates every table in `beforeAll`. Never point it at the `.env` database.
   - Files run one at a time (shared DB). Use the helpers in `tests/e2e/helpers.ts` (`registerAndLogin`, `createAdmin`, `createShop`, `createCategory`, `createProduct`, `resetDatabase`).
-  - Stripe is replaced with `vi.mock("stripe", ...)` in `purchase.e2e.test.ts`. Never call real external services from e2e tests.
+  - Stripe is replaced with `vi.mock("stripe", ...)` in `purchase.e2e.test.ts` (intents and webhook signatures are simulated), and email with `vi.mock` of `utils/sendEmail` in `security.e2e.test.ts`. Never call real external services from e2e tests.
   - Known bugs are recorded as `it.fails`. When you fix one, flip it to `it`.
 - CI (`.github/workflows/ci.yml`) runs on push to `main` and on PRs. Job `test`: `npm ci` → lint → build (type-check) → `npm test`. Job `e2e`: a Postgres 16 service container, then `npm run test:e2e`.
 - Before finishing a change, run `npm run lint`, `npm run build` and `npm test` (and `npm run test:e2e` if you have a test database). For endpoints that need the DB, also check them by hand against `npm run dev` with `curl`, and say which ones you checked.
