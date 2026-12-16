@@ -213,6 +213,42 @@ describe("checkout, payment and review", () => {
     expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).stock).toBe(7);
   });
 
+  it("a declined card that is retried and then succeeds still places the order", async () => {
+    const buyer = await registerAndLogin("Customer");
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(buyer.auth)
+      .send({ items: [{ productId: product.id, qty: 1 }] });
+    const intentId = res.body.data.paymentIntentId;
+    const webhook = (type: string, amount = 0) =>
+      api()
+        .post("/api/order/webhook")
+        .set("stripe-signature", "valid-signature")
+        .set("Content-Type", "application/json")
+        .send(JSON.stringify({ type, data: { object: { id: intentId, amount_received: amount } } }));
+
+    await webhook("payment_intent.payment_failed");
+    expect(await prisma.order.count({ where: { paymentIntentId: intentId, paymentStatus: "Pending" } })).toBe(1);
+
+    stripeMock.succeed(intentId);
+    await webhook("payment_intent.succeeded", 2875);
+    expect(await prisma.order.count({ where: { paymentIntentId: intentId, paymentStatus: "Paid" } })).toBe(1);
+  });
+
+  it("a cancelled intent marks its orders Failed", async () => {
+    const buyer = await registerAndLogin("Customer");
+    const res = await api()
+      .post("/api/order/checkout")
+      .set(buyer.auth)
+      .send({ items: [{ productId: product.id, qty: 1 }] });
+    await api()
+      .post("/api/order/webhook")
+      .set("stripe-signature", "valid-signature")
+      .set("Content-Type", "application/json")
+      .send(JSON.stringify({ type: "payment_intent.canceled", data: { object: { id: res.body.data.paymentIntentId } } }));
+    expect(await prisma.order.findFirstOrThrow({ where: { userId: buyer.id } })).toMatchObject({ paymentStatus: "Failed" });
+  });
+
   it("another customer can't confirm someone else's payment", async () => {
     const res = await api()
       .post("/api/order/checkout")
@@ -251,10 +287,10 @@ describe("checkout, payment and review", () => {
     expect(mine.body.data).toHaveLength(1);
 
     const shopTx = await api().get(`/api/transaction/my-shop-transaction/${shop.id}`).set(vendor.auth);
-    expect(shopTx.body.data).toHaveLength(2);
+    expect(shopTx.body.data).toHaveLength(3);
 
     const all = await api().get("/api/transaction").set(admin.auth);
-    expect(all.body.data).toHaveLength(2);
+    expect(all.body.data).toHaveLength(3);
 
     const asCustomer = await api().get("/api/transaction").set(customer.auth);
     expect(asCustomer.status).toBe(401);

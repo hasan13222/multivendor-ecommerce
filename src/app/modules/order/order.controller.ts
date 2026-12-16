@@ -54,7 +54,9 @@ const stripeWebhook = catchAsync(async (req: Request, res: Response) => {
   if (event.type === "payment_intent.succeeded") {
     const intent = event.data.object;
     await orderServices.fulfilPaymentIntoDB(intent.id, intent.amount_received);
-  } else if (event.type === "payment_intent.payment_failed" || event.type === "payment_intent.canceled") {
+  } else if (event.type === "payment_intent.canceled") {
+    // Only cancellation is final. payment_intent.payment_failed (e.g. a declined card)
+    // leaves the intent retryable, so those orders stay Pending.
     await orderServices.markPaymentFailedIntoDB(event.data.object.id);
   }
 
