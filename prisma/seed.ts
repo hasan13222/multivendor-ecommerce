@@ -6,8 +6,12 @@
  *   instead of duplicating them. Nothing is ever deleted.
  * - Deterministic: faker is seeded, so the same data is produced every run.
  * - Connects through DIRECT_URL (session connection) rather than the pooler.
+ * - Products come from prisma/demo-products.json, a snapshot of the DummyJSON
+ *   catalog (https://dummyjson.com), so names, descriptions and photos match.
  */
 import { createHash } from "crypto";
+import { readFileSync } from "fs";
+import path from "path";
 import bcrypt from "bcrypt";
 import { faker } from "@faker-js/faker";
 import {
@@ -33,16 +37,69 @@ const id = (...parts: (string | number)[]): string => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 
-const image = (key: string, w = 600, h = 600) =>
-  `https://picsum.photos/seed/${key}/${w}/${h}`;
+const logo = (name: string) =>
+  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&size=200&background=random&bold=true`;
 
-const CATEGORIES = [
-  "Electronics",
-  "Fashion",
-  "Home & Living",
-  "Beauty",
-  "Sports",
-  "Books",
+type DemoProduct = {
+  category: string;
+  name: string;
+  code: string;
+  description: string;
+  long_description: string;
+  price: number;
+  discount: number;
+  stock: number;
+  images: string[];
+};
+const DEMO_PRODUCTS: DemoProduct[] = JSON.parse(
+  readFileSync(path.join(__dirname, "demo-products.json"), "utf8"),
+);
+
+// idKey keeps a category's id stable when its name changes
+// ("Groceries" replaced "Books", which had no matching product data).
+const CATEGORIES: { name: string; idKey?: string }[] = [
+  { name: "Electronics" },
+  { name: "Fashion" },
+  { name: "Home & Living" },
+  { name: "Beauty" },
+  { name: "Sports" },
+  { name: "Groceries", idKey: "Books" },
+];
+
+// One themed shop per category, in the same order as CATEGORIES.
+const SHOP_THEMES = [
+  { name: "TechNest", description: "Phones, laptops, tablets and the accessories that go with them." },
+  { name: "Urban Threads", description: "Everyday fashion for men and women: shirts, dresses, shoes, bags and watches." },
+  { name: "Cozy Corner Home", description: "Furniture, decor and kitchen essentials to make your home your own." },
+  { name: "Glow Beauty", description: "Makeup, skincare and fragrances from brands you love." },
+  { name: "Peak Sports", description: "Gear and accessories for every game, workout and weekend outdoors." },
+  { name: "Fresh Basket", description: "Fresh produce, pantry staples and everyday groceries." },
+];
+
+const REVIEW_TEXT: Record<"great" | "good" | "ok", string[]> = {
+  great: [
+    "Absolutely love it. Exactly as described and arrived quickly.",
+    "Excellent quality for the price. Would buy again.",
+    "Better than I expected. Highly recommend this seller.",
+    "Five stars. Well packaged and works perfectly.",
+  ],
+  good: [
+    "Good product overall, does what it says.",
+    "Nice quality, delivery took a little longer than expected.",
+    "Happy with the purchase. Minor packaging issue but the item is fine.",
+  ],
+  ok: [
+    "It's okay. Decent for the price, but not amazing.",
+    "Average quality. Does the job.",
+  ],
+};
+
+const CONTACT_MESSAGES = [
+  "Hi, I'd like to know when my order will be shipped.",
+  "Do you offer international delivery?",
+  "I want to become a vendor on your platform. What are the requirements?",
+  "The coupon code isn't working at checkout. Can you help?",
+  "Great platform! Any plans for a mobile app?",
 ];
 
 const COUPONS = [
@@ -54,7 +111,6 @@ const COUPONS = [
 
 const VENDOR_COUNT = 4;
 const CUSTOMER_COUNT = 10;
-const PRODUCTS_PER_SHOP = 10;
 
 async function seedUsers(hashedPassword: string) {
   const users = [
@@ -103,49 +159,44 @@ async function main() {
 
   // 2. Categories
   const categoryIds = [];
-  for (const name of CATEGORIES) {
-    const cid = id("category", name);
+  for (const { name, idKey } of CATEGORIES) {
+    const cid = id("category", idKey ?? name);
     await prisma.category.upsert({ where: { id: cid }, create: { id: cid, name }, update: { name } });
     categoryIds.push(cid);
   }
 
-  // 3. Shops: vendors 1–2 get two shops, the rest one.
+  // 3. Shops: vendors 1–2 get two shops, the rest one (6 in total, one per theme).
   const shops: { id: string; userId: string }[] = [];
   vendors.forEach((v, vi) => {
     const count = vi < 2 ? 2 : 1;
     for (let s = 0; s < count; s++) shops.push({ id: id("shop", vi, s), userId: v.id });
   });
-  for (const shop of shops) {
-    const data = {
-      userId: shop.userId,
-      name: `${faker.company.name()} Store`,
-      logo: image(`logo-${shop.id}`, 200, 200),
-      description: faker.company.catchPhrase(),
-    };
+  for (const [si, shop] of shops.entries()) {
+    const theme = SHOP_THEMES[si];
+    const data = { userId: shop.userId, name: theme.name, logo: logo(theme.name), description: theme.description };
     await prisma.shop.upsert({ where: { id: shop.id }, create: { id: shop.id, ...data }, update: data });
   }
 
-  // 4. Products
+  // 4. Products: each shop sells the products of its category.
   const products: { id: string; shopId: string; price: number; discount: number }[] = [];
   for (const [si, shop] of shops.entries()) {
-    for (let p = 0; p < PRODUCTS_PER_SHOP; p++) {
+    const items = DEMO_PRODUCTS.filter((p) => p.category === CATEGORIES[si].name);
+    for (const [p, item] of items.entries()) {
       const pid = id("product", si, p);
-      const price = faker.number.int({ min: 5, max: 500 }) * 10;
-      const hasDiscount = faker.datatype.boolean({ probability: 0.6 });
-      const discount = hasDiscount ? Math.round((price * faker.number.int({ min: 5, max: 30 })) / 100) : 0;
+      const { price, discount } = item;
       const data = {
         shopId: shop.id,
-        categoryId: categoryIds[(si + p) % categoryIds.length],
-        name: faker.commerce.productName(),
-        description: faker.commerce.productDescription(),
-        long_description: faker.lorem.paragraphs(3),
-        code: `DEMO-${si + 1}${String(p + 1).padStart(2, "0")}`,
-        images: [1, 2, 3].map((n) => image(`${pid}-${n}`)),
+        categoryId: categoryIds[si],
+        name: item.name,
+        description: item.description,
+        long_description: item.long_description,
+        code: item.code,
+        images: item.images,
         price,
         discount,
-        discountType: hasDiscount && p % 4 === 0 ? DiscountType.Flash : DiscountType.Regular,
-        // Roughly 1 in 10 out of stock.
-        stock: p % 10 === 9 ? 0 : faker.number.int({ min: 5, max: 150 }),
+        discountType: discount > 0 && p % 4 === 0 ? DiscountType.Flash : DiscountType.Regular,
+        // The last product of each shop is out of stock, to demo that state.
+        stock: p === items.length - 1 ? 0 : item.stock,
       };
       await prisma.product.upsert({ where: { id: pid }, create: { id: pid, ...data }, update: data });
       products.push({ id: pid, shopId: shop.id, price, discount });
@@ -160,6 +211,7 @@ async function main() {
   }
 
   // 6. Follows and carts
+  faker.seed(6);
   for (const [ci, customer] of customers.entries()) {
     for (const shop of faker.helpers.arrayElements(shops, { min: 1, max: 3 })) {
       await prisma.followedShop.upsert({
@@ -188,9 +240,9 @@ async function main() {
   ] as OrderStatus[];
   let orderCount = 0;
   let reviewCount = 0;
+  faker.seed(7);
   for (const [ci, customer] of customers.entries()) {
-    const n = faker.number.int({ min: 2, max: 5 });
-    for (let o = 0; o < n; o++) {
+    for (let o = 0; o < 5; o++) {
       const oid = id("order", ci, o);
       const product = faker.helpers.arrayElement(products);
       const qty = faker.number.int({ min: 1, max: 3 });
@@ -209,26 +261,31 @@ async function main() {
       };
       await prisma.transaction.upsert({ where: { id: tid }, create: { id: tid, ...txData }, update: txData });
 
+      const rid = id("review", ci, o);
       if (status === OrderStatus.Delivered) {
-        const rid = id("review", ci, o);
+        const rating = faker.helpers.arrayElement([3, 3.5, 4, 4, 4.5, 5, 5]);
         const reviewData = {
           orderId: oid,
           userId: customer.id,
           productId: product.id,
-          rating: faker.helpers.arrayElement([3, 3.5, 4, 4, 4.5, 5, 5]),
-          description: faker.lorem.sentences({ min: 1, max: 3 }),
+          rating,
+          description: faker.helpers.arrayElement(REVIEW_TEXT[rating >= 4.5 ? "great" : rating >= 4 ? "good" : "ok"]),
           createdAt: faker.date.between({ from: createdAt, to: new Date() }),
         };
         await prisma.review.upsert({ where: { id: rid }, create: { id: rid, ...reviewData }, update: reviewData });
         reviewCount++;
+      } else {
+        // Only delivered orders carry a review; drop this demo review if a re-run changed the status.
+        await prisma.review.deleteMany({ where: { id: rid } });
       }
     }
   }
 
   // 10. Contact messages and newsletter sign-ups
-  for (let i = 0; i < 5; i++) {
+  faker.seed(10);
+  for (let i = 0; i < CONTACT_MESSAGES.length; i++) {
     const cid = id("contact", i);
-    const data = { name: faker.person.fullName(), email: faker.internet.email(), message: faker.lorem.paragraph() };
+    const data = { name: faker.person.fullName(), email: faker.internet.email(), message: CONTACT_MESSAGES[i] };
     await prisma.contact.upsert({ where: { id: cid }, create: { id: cid, ...data }, update: data });
     const nid = id("newsletter", i);
     const email = faker.internet.email();
