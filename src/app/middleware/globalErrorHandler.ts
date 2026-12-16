@@ -25,13 +25,16 @@ export const globalErrorHandler: ErrorRequestHandler = (
   next: NextFunction
 ) => {
   if (err) {
-    const statusCode = err.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
-    const message = err.message || "Something went wrong";
+    let statusCode = err.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
+    let message = err.message || "Something went wrong";
     let errorSources: TErrorSource = [
       { path: "", message: "Something went wrong" },
     ];
 
     if(err instanceof ZodError){
+        // A bad request body is the client's fault: 400, not 500. ZodError's own message is raw JSON.
+        statusCode = StatusCodes.BAD_REQUEST
+        message = "Validation error"
         errorSources = handleZodError(err)
     }
 

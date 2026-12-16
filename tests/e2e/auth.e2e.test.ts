@@ -45,6 +45,7 @@ describe("register and login", () => {
       .post("/api/auth/register")
       .send({ name: "Mallory", email: uniqueEmail("mallory"), password: PASSWORD, role: "Admin" });
 
+    expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
     expect(res.body.errorSources.map((e: { path: string }) => e.path)).toContain("role");
     expect(await prisma.auth.count({ where: { role: "Admin" } })).toBe(0);
