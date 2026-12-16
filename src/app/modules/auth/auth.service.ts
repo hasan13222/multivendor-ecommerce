@@ -134,7 +134,9 @@ const sendLinkToEmail = async (payload: { email: string }) => {
   const user = await prisma.auth.findFirst({
     where: { email: payload.email, isDeleted: false, status: "Active" },
   });
-  if (!user) return null;
+  // sendResponse replaces the message when data is null, so answer with an object.
+  const answer = { requested: true };
+  if (!user) return answer;
 
   const token = signResetToken(user.id, user.password);
   const resetLink = `${config.client_url}/reset-password?token=${encodeURIComponent(token)}`;
@@ -144,7 +146,7 @@ const sendLinkToEmail = async (payload: { email: string }) => {
     // Don't tell the caller: a different answer would reveal that the account exists.
     console.error("Failed to send password reset email", error);
   }
-  return null;
+  return answer;
 };
 
 /** userId comes from the verified reset token, never from the request body. */
