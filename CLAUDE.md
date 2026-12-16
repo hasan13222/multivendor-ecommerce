@@ -30,6 +30,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - List queries usually sort by `orderBy: { createdAt: "desc" }`.
 - Schema changes: edit `prisma/schema.prisma`, then `npx prisma migrate dev --name <snake_case_description>`. Never edit an existing migration under `prisma/migrations/`.
 
+## Workflow
+
+- Branch off `main` and open a PR into `main`. Never commit directly to `main`.
+- PR descriptions must follow `.github/pull_request_template.md`: `# Description`, `## Evidence` (test output, plus `curl` checks for endpoint changes), `# Type of change` with the matching box ticked. `gh pr create --body` skips the template, so fill it in yourself.
+- Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, …). Older history is informal, so don't copy its style.
+
 ## Guardrails
 
 - **`dist/` is committed and is what Vercel serves.** After any change in `src/`, run `npm run build` and commit the regenerated `dist/` files with the `src/` changes.
