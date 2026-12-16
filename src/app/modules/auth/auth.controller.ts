@@ -6,7 +6,6 @@ import { authServices } from "./auth.service";
 import bcrypt from "bcrypt";
 import config from "../../config";
 import AppError from "../../errors/AppError";
-import jwt, { JwtPayload } from "jsonwebtoken";
 
 const registerUser = catchAsync(async (req: Request, res: Response) => {
   const password = await bcrypt.hash(
@@ -65,36 +64,16 @@ const getAllUser = catchAsync(async (req: Request, res: Response) => {
 
 const refreshToken = catchAsync(async (req: Request, res: Response) => {
   const refreshToken = req.body.refresh_token;
-  if (!refreshToken) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Refresh token not found");
+  if (typeof refreshToken !== "string" || !refreshToken) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Refresh token is required");
   }
-  // jwt.verify throws on a bad or expired token rather than returning a falsy value,
-  // so turn that into a 403 here instead of letting it surface as a 500.
-  let decoded: JwtPayload;
-  try {
-    decoded = jwt.verify(
-      refreshToken as string,
-      config.refresh_token_secret as string
-    ) as JwtPayload;
-  } catch {
-    throw new AppError(StatusCodes.FORBIDDEN, "You are not authorized");
-  }
-  const { email, role } = decoded;
-  const jwtPayload = {
-    role,
-    email,
-  };
-
-  const token = jwt.sign(jwtPayload, config.access_token_secret as string, {
-    expiresIn: config.access_token_expires_in,
-  });
+  const result = await authServices.refreshAccessToken(refreshToken);
   return sendResponse(res, {
     status: StatusCodes.OK,
-    message: "Acceess token has been sent successfully",
-    data: { token },
+    message: "Access token has been sent successfully",
+    data: result,
   });
 });
-
 
 const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const result = await authServices.sendLinkToEmail(req.body);

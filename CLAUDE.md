@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - PostgreSQL via Prisma 5 (`prisma/schema.prisma`). `npm install` runs `prisma generate` automatically.
 - Zod for request validation, JWT (`jsonwebtoken`) for auth, bcrypt, Stripe (payment intents), Nodemailer (Gmail SMTP).
 - Deployed on Vercel from `src/server.ts`: `@vercel/node` compiles the TypeScript at deploy time (see `vercel.json`).
-- Dev server: `npm run dev` (ts-node-dev, port 5000 is hardcoded in `src/server.ts`).
+- Dev server: `npm run dev` (ts-node-dev, port from `PORT`, default 5000).
 - Demo data: `npm run seed` runs `prisma/seed.ts` (additive, idempotent upserts with fixed UUIDs; connects via `DIRECT_URL`). All demo logins use password `Demo@123` (`admin@demo.com`, `vendor1-4@demo.com`, `customer1-10@demo.com`). Ask before seeding the `.env` (hosted) database.
 
 ## Architecture
@@ -18,9 +18,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Each new module's router must be registered in the `moduleRouters` array in `src/app/routes/index.ts`.
 - Layering: route → middleware (`verifyToken`, `validateRequest`) → controller → service → Prisma. Only services talk to Prisma; controllers handle HTTP only.
 - Use the shared Prisma client from `src/app/constants/prismaClient.ts`; never create another `new PrismaClient()`.
-- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. Optional: `CLIENT_URL` (frontend origin, used in reset links), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`).
+- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. Optional: `CLIENT_URL` (frontend origin, used in reset links), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`), `SMTP_USER` (Gmail sender), `PORT`.
 - Password reset uses single-use tokens from `utils/resetToken.ts`, accepted only by `verifyResetToken()`; `verifyToken` rejects them.
-- Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`). `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
+- Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`, with `role` from the database). It answers 401 for a missing/bad/expired token or an inactive account, and 403 for a wrong role. `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
 
 ## Checkout
 
@@ -31,7 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Conventions
 
 - Controllers: wrap in `catchAsync`, respond only via `sendResponse(res, { status, message, data, meta? })` using `StatusCodes` from `http-status-codes`.
-- Errors: `throw new AppError(StatusCodes.X, "message")`. Let `globalErrorHandler` format them; don't build error JSON in controllers.
+- Errors: `throw new AppError(StatusCodes.X, "message")`, never a bare `Error` (that becomes a 500). Let `globalErrorHandler` format them; it also maps Zod (400), Prisma P2002/P2003 (409), P2025 (404) and JWT errors (401), and hides unexpected 500 messages outside development. Don't build error JSON in controllers.
 - Each module exports one object per layer: `export const <name>Routes = router`, `<name>Controller = { ... }`, `<name>Services = { ... }`, `<name>Validations = { ... }`.
 - Service function names end with their DB action, e.g. `createOrderIntoDB`, `getMyOrderFromDB`.
 - Zod schemas wrap the payload in `body` (and optionally `query`): `z.object({ body: ... })`. `validateRequest` replaces `req.body`/`req.query` with the parsed result, so unknown keys are stripped: list every field a route accepts. It doesn't validate params.

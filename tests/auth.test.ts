@@ -15,7 +15,7 @@ describe("verifyToken", () => {
       .get("/api/order/my-order")
       .set("Authorization", "Bearer not-a-real-jwt");
     expect(res.body.success).toBe(false);
-    expect(res.status).not.toBe(200);
+    expect(res.status).toBe(401);
   });
 });
 

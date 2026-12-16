@@ -171,7 +171,7 @@ describe("ownership", () => {
 describe("coupons", () => {
   it("only admins can list every coupon", async () => {
     expect((await api().get("/api/coupon/all")).status).toBe(401);
-    expect((await api().get("/api/coupon/all").set(customer.auth)).status).toBe(401);
+    expect((await api().get("/api/coupon/all").set(customer.auth)).status).toBe(403);
     expect((await api().get("/api/coupon/all").set(admin.auth)).status).toBe(200);
   });
 

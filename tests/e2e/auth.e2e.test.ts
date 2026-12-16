@@ -79,8 +79,7 @@ describe("register and login", () => {
     expect(unknown.body.data).toBeUndefined();
   });
 
-  // Known bug: loginUserService throws a plain Error, so a bad password is a 500.
-  it.fails("answers a wrong password with 401, not 500", async () => {
+  it("answers a wrong password with 401, not 500", async () => {
     const user = await registerAndLogin("Customer");
     const res = await api().post("/api/auth/login").send({ email: user.email, password: "nope" });
     expect(res.status).toBe(401);
@@ -161,7 +160,7 @@ describe("admin user management", () => {
     expect(emails).not.toContain(admin.email);
 
     const asCustomer = await api().get("/api/auth").set(customer.auth);
-    expect(asCustomer.status).toBe(401);
+    expect(asCustomer.status).toBe(403);
   });
 
   it("blocking a user invalidates their token and stops them logging in", async () => {
@@ -176,7 +175,7 @@ describe("admin user management", () => {
 
     const withOldToken = await api().get("/api/order/my-order").set(user.auth);
     expect(withOldToken.body.success).toBe(false);
-    expect(withOldToken.status).toBe(404);
+    expect(withOldToken.status).toBe(401);
 
     const relogin = await api().post("/api/auth/login").send({ email: user.email, password: PASSWORD });
     expect(relogin.body.success).toBe(false);
@@ -213,8 +212,60 @@ describe("admin user management", () => {
       .post(`/api/auth/change-account-status/${victim.id}`)
       .set(vendor.auth)
       .send({ status: "Blocked" });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     const row = await prisma.auth.findUniqueOrThrow({ where: { id: victim.id } });
     expect(row.status).toBe("Active");
+  });
+});
+
+describe("error answers", () => {
+  it("gives the same 401 answer for an unknown email and a wrong password", async () => {
+    const user = await registerAndLogin("Customer");
+    const wrong = await api().post("/api/auth/login").send({ email: user.email, password: "nope-nope" });
+    const unknown = await api().post("/api/auth/login").send({ email: uniqueEmail("ghost"), password: "nope-nope" });
+    expect(wrong.status).toBe(401);
+    expect(unknown.status).toBe(401);
+    expect(wrong.body.message).toBe(unknown.body.message);
+  });
+
+  it("answers a wrong old password with 400", async () => {
+    const user = await registerAndLogin("Customer");
+    const res = await api()
+      .post("/api/auth/change-password")
+      .set(user.auth)
+      .send({ oldPassword: "wrong-one", newPassword: "whatever-1" });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Old password is incorrect");
+  });
+
+  it("answers duplicates with 409 and missing records with 404, without query details", async () => {
+    const email = uniqueEmail("dupe409");
+    const body = { name: "Dupe", email, password: PASSWORD, role: "Customer" };
+    await api().post("/api/auth/register").send(body);
+    const dupe = await api().post("/api/auth/register").send(body);
+    expect(dupe.status).toBe(409);
+    expect(dupe.body.message).not.toMatch(/prisma|invocation/i);
+
+    const admin = await createAdmin();
+    const missing = await api()
+      .post("/api/auth/delete-account/00000000-0000-0000-0000-000000000000")
+      .set(admin.auth);
+    expect(missing.status).toBe(404);
+  });
+
+  it("refuses a refresh token for a blocked account", async () => {
+    const admin = await createAdmin();
+    const user = await registerAndLogin("Customer");
+    await api().post(`/api/auth/change-account-status/${user.id}`).set(admin.auth).send({ status: "Blocked" });
+    const res = await api().post("/api/auth/refresh-token").send({ refresh_token: user.refreshToken });
+    expect(res.status).toBe(403);
+  });
+
+  it("uses the current role from the database, not the token's", async () => {
+    const user = await registerAndLogin("Customer");
+    await prisma.auth.update({ where: { id: user.id }, data: { role: "Vendor" } });
+    // The token still says Customer, but the account is now a Vendor.
+    const res = await api().get("/api/shop/shop/mine").set(user.auth);
+    expect(res.status).toBe(200);
   });
 });
