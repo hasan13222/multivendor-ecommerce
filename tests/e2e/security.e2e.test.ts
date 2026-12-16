@@ -56,6 +56,26 @@ describe("password reset", () => {
     expect(mail.sendEmail.mock.calls[0][0]).toBe(customer.email);
   });
 
+  it("answers 404 for an unknown email and sends nothing", async () => {
+    mail.sendEmail.mockClear();
+    const res = await api().post("/api/auth/forget-password").send({ email: uniqueEmail("ghost") });
+
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe("User not found with this email");
+    expect(mail.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a blocked user's email and sends nothing", async () => {
+    const blocked = await registerAndLogin("Customer");
+    await prisma.auth.update({ where: { id: blocked.id }, data: { status: "Blocked" } });
+    mail.sendEmail.mockClear();
+
+    const res = await api().post("/api/auth/forget-password").send({ email: blocked.email });
+    expect(res.status).toBe(404);
+    expect(mail.sendEmail).not.toHaveBeenCalled();
+  });
+
   it("resets only the token's own user, once, and ignores an email in the body", async () => {
     const victim = await registerAndLogin("Customer");
     const requester = await registerAndLogin("Customer");
@@ -141,9 +161,8 @@ describe("ownership", () => {
 
   it("a customer can cancel their own processing order but not mark it delivered", async () => {
     const product = await createProduct(vendor, { shopId: shop.id, categoryId: category.id, name: "Order Item", price: 4 });
-    const order = await prisma.order.create({
-      data: { userId: customer.id, productId: product.id, qty: 1, price: 4, paymentStatus: "Paid" },
-    });
+    await api().post("/api/order").set(customer.auth).send([{ productId: product.id, qty: 1 }]);
+    const order = await prisma.order.findFirstOrThrow({ where: { userId: customer.id, productId: product.id } });
 
     const deliver = await api().patch(`/api/order/${order.id}`).set(customer.auth).send({ status: "Delivered" });
     expect(deliver.status).toBe(403);
