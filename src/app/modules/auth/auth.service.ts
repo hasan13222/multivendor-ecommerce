@@ -3,9 +3,8 @@ import { prisma } from "../../constants/prismaClient";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import config from "../../config";
-import { StatusCodes } from "http-status-codes";
-import AppError from "../../errors/AppError";
 import { sendEmail } from "../../utils/sendEmail";
+import { signResetToken } from "../../utils/resetToken";
 
 // Every field of Auth except the password hash, which must never leave the server.
 const safeUserSelect = {
@@ -19,7 +18,9 @@ const safeUserSelect = {
 
 export type TSafeUser = Prisma.AuthGetPayload<{ select: typeof safeUserSelect }>;
 
-const registerUserIntoDb = async (payload: Auth): Promise<TSafeUser> => {
+type TRegisterInput = Pick<Auth, "email" | "password" | "role"> & { name?: string };
+
+const registerUserIntoDb = async (payload: TRegisterInput): Promise<TSafeUser> => {
   const result = await prisma.auth.create({ data: payload, select: safeUserSelect });
   return result;
 };
@@ -95,48 +96,33 @@ const loginUserService = async (payload: {
   return result;
 };
 
-const sendLinkToEmail = async (payload: TChangePassword) => {
-  //  check if user exists
-  const user = await prisma.auth.findFirst({ where: { email: payload.email } });
-  if (!user) {
-    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+/**
+ * Emails a single-use reset link. Always resolves the same way whether or not the email
+ * is registered, so the endpoint can't be used to find out who has an account.
+ */
+const sendLinkToEmail = async (payload: { email: string }) => {
+  const user = await prisma.auth.findFirst({
+    where: { email: payload.email, isDeleted: false, status: "Active" },
+  });
+  if (!user) return null;
+
+  const token = signResetToken(user.id, user.password);
+  const resetLink = `${config.client_url}/reset-password?token=${encodeURIComponent(token)}`;
+  try {
+    await sendEmail(user.email, resetLink);
+  } catch (error) {
+    // Don't tell the caller: a different answer would reveal that the account exists.
+    console.error("Failed to send password reset email", error);
   }
-
-  // create access token to send to the client
-  const jwtPayload = {
-    role: user.role,
-    email: user.email,
-  };
-
-  const accessToken = jwt.sign(
-    jwtPayload,
-    config.access_token_secret as string,
-    {
-      expiresIn: "30m",
-    }
-  );
-
-  const resetLink = `https://multivendor-ecommerce-frontend-gilt.vercel.app/reset-password?id=${user.id}&token=${accessToken}`;
-  sendEmail(user.email, resetLink);
+  return null;
 };
 
-const setForgottenPasswordIntoDB = async (
-  useremail: string,
-  payload: TChangePassword
-) => {
-  //  check if user exists
-  const user = await prisma.auth.findFirst({ where: { email: payload.email } });
-  if (!user) {
-    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
-  }
-
-  const hashedPassword = await bcrypt.hash(
-    payload.newPassword,
-    Number(config.bcrypt_salt_rounds)
-  );
+/** userId comes from the verified reset token, never from the request body. */
+const setForgottenPasswordIntoDB = async (userId: string, newPassword: string) => {
+  const hashedPassword = await bcrypt.hash(newPassword, Number(config.bcrypt_salt_rounds));
 
   const result = await prisma.auth.update({
-    where: { id: user.id },
+    where: { id: userId },
     data: { password: hashedPassword },
     select: safeUserSelect,
   });

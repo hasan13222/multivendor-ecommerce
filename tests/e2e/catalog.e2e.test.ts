@@ -213,8 +213,7 @@ describe("products", () => {
     expect(res.status).toBe(401);
   });
 
-  // Known bug: createProductIntoDB never checks that the shop belongs to the caller.
-  it.fails("does not let a vendor add a product to another vendor's shop", async () => {
+  it("does not let a vendor add a product to another vendor's shop", async () => {
     const res = await api()
       .post("/api/product")
       .set(otherVendor.auth)

@@ -35,6 +35,7 @@ router.patch(
 router.patch(
   "/change-shop-status/:id",
   verifyToken("Admin"),
+  validateRequest(shopValidations.changeShopStatusValidationSchema),
   shopController.changeShopStatus
 );
 router.delete(

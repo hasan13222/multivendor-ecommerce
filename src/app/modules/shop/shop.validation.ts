@@ -1,36 +1,27 @@
 import { z } from "zod";
 import { ShopStatus } from "@prisma/client";
+
+const shopFields = {
+  name: z.string().trim().min(1).max(100),
+  logo: z.string().url().optional(),
+  description: z.string().max(2000).optional(),
+};
+
 const createShopValidationSchema = z.object({
-  body: z.object({
-    name: z.string(),
-    logo: z.string().optional(),
-    description: z.string().optional(),
-  }),
+  body: z.object(shopFields),
 });
 
+// status is not editable here: only an admin may change it, via change-shop-status.
 const updateShopValidationSchema = z.object({
-  body: z
-    .object({
-      name: z.string().optional(),
-      logo: z.string().optional(),
-      description: z.string().optional(),
-      status: z
-        .enum(Object.values(ShopStatus) as [string, ...string[]])
-        .optional(),
-    })
-    .strict(),
+  body: z.object(shopFields).partial().strict(),
 });
 
-const followShopValidationSchema = z.object({
-  body: z
-    .object({
-      shopId: z.string(),
-    })
-    .strict(),
+const changeShopStatusValidationSchema = z.object({
+  body: z.object({ status: z.nativeEnum(ShopStatus) }).strict(),
 });
 
 export const shopValidations = {
   createShopValidationSchema,
   updateShopValidationSchema,
-  followShopValidationSchema,
+  changeShopStatusValidationSchema,
 };

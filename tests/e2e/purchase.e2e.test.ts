@@ -67,8 +67,7 @@ describe("cart", () => {
     expect(res.status).toBe(401);
   });
 
-  // Known bug: getAllCartFromDB has no where clause, so everyone sees every cart.
-  it.fails("shows a customer only their own cart items", async () => {
+  it("shows a customer only their own cart items", async () => {
     await api()
       .post("/api/cart")
       .set(otherCustomer.auth)
@@ -115,8 +114,7 @@ describe("order, payment and review", () => {
     expect(mine.body.data[0].status).toBe("Delivered");
   });
 
-  // Known bug: changeOrderStatusIntoDb has no ownership check, and the body is not validated.
-  it.fails("does not let an unrelated customer change someone else's order", async () => {
+  it("does not let an unrelated customer change someone else's order", async () => {
     const res = await api().patch(`/api/order/${orderId}`).set(otherCustomer.auth).send({ status: "Cancelled" });
     expect(res.body.success).toBe(false);
   });

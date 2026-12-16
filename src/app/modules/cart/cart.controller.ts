@@ -5,7 +5,7 @@ import { cartServices } from "./cart.service";
 import { StatusCodes } from "http-status-codes";
 
 const createCart = catchAsync(async (req: Request, res: Response) => {
-  const result = await cartServices.createCartIntoDB(req.body);
+  const result = await cartServices.createCartIntoDB(req.user.id, req.body);
 
   sendResponse(res, {
     status: StatusCodes.CREATED,
@@ -15,7 +15,7 @@ const createCart = catchAsync(async (req: Request, res: Response) => {
 });
 const updateCart = catchAsync(async (req: Request, res: Response) => {
   const id = req.params.id;
-  const result = await cartServices.updateCartIntoDB(id, req.body);
+  const result = await cartServices.updateCartIntoDB(req.user.id, id, req.body);
 
   sendResponse(res, {
     status: StatusCodes.OK,
@@ -25,7 +25,7 @@ const updateCart = catchAsync(async (req: Request, res: Response) => {
 });
 const deleteCart = catchAsync(async (req: Request, res: Response) => {
   const id = req.params.id;
-  const result = await cartServices.deleteCartIntoDB(id);
+  const result = await cartServices.deleteCartIntoDB(req.user.id, id);
 
   sendResponse(res, {
     status: StatusCodes.OK,
@@ -34,7 +34,7 @@ const deleteCart = catchAsync(async (req: Request, res: Response) => {
   });
 });
 const getAllCart = catchAsync(async (req: Request, res: Response) => {
-  const result = await cartServices.getAllCartFromDB();
+  const result = await cartServices.getMyCartFromDB(req.user.id);
 
   sendResponse(res, {
     status: StatusCodes.OK,

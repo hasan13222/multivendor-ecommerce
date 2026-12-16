@@ -4,8 +4,10 @@ import { sendResponse } from "../../utils/sendResponse";
 import { productServices, TProductQuery } from "./product.service";
 import { StatusCodes } from "http-status-codes";
 
+const actor = (req: Request) => ({ id: req.user.id as string, role: req.user.role });
+
 const createProduct = catchAsync(async (req: Request, res: Response) => {
-  const result = await productServices.createProductIntoDB(req.body);
+  const result = await productServices.createProductIntoDB(actor(req), req.body);
 
   sendResponse(res, {
     status: StatusCodes.CREATED,
@@ -17,7 +19,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
   const id = req.params.id;
   const result = await productServices.updateProductIntoDB(
-    req.user.email,
+    actor(req),
     id,
     req.body
   );
@@ -30,7 +32,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
 });
 const deleteProduct = catchAsync(async (req: Request, res: Response) => {
   const id = req.params.id;
-  const result = await productServices.deleteProductIntoDB(req.user.email, id);
+  const result = await productServices.deleteProductIntoDB(actor(req), id);
 
   sendResponse(res, {
     status: StatusCodes.OK,

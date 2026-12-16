@@ -1,11 +1,11 @@
-import { Coupon } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../constants/prismaClient";
 
-const createCouponIntoDB = async (payload: Coupon) => {
+const createCouponIntoDB = async (payload: Prisma.CouponCreateInput) => {
   const result = await prisma.coupon.create({ data: payload });
   return result;
 };
-const updateCouponIntoDB = async (id: string, payload: Coupon) => {
+const updateCouponIntoDB = async (id: string, payload: Prisma.CouponUpdateInput) => {
   const result = await prisma.coupon.update({ where: { id }, data: payload });
   return result;
 };

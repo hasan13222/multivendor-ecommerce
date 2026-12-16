@@ -1,58 +1,53 @@
-import { Prisma, Product } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { sanitizeRichText } from "../../utils/sanitizeHtml";
+import { assertCanManageShop, TActor } from "../../utils/shopAccess";
 import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
 import { StatusCodes } from "http-status-codes";
 import { TMeta } from "../../utils/sendResponse";
 
-const createProductIntoDB = async (payload: Product) => {
-  const isShopActive = await prisma.shop.findUniqueOrThrow({where: {id: payload.shopId, status: "White"}})
-  const result = await prisma.product.create({ data: payload });
+type TProductCreateInput = Omit<Prisma.ProductUncheckedCreateInput, "id">;
+type TProductUpdateInput = Omit<Prisma.ProductUncheckedUpdateInput, "id" | "shopId">;
+
+const withCleanHtml = <T extends { long_description?: unknown }>(payload: T): T =>
+  typeof payload.long_description === "string"
+    ? { ...payload, long_description: sanitizeRichText(payload.long_description) }
+    : payload;
+
+const createProductIntoDB = async (actor: TActor, payload: TProductCreateInput) => {
+  const shop = await prisma.shop.findFirst({ where: { id: payload.shopId, status: "White" } });
+  if (!shop) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Shop not found or blacklisted");
+  }
+  assertCanManageShop(actor, shop.userId, "You can only add products to your own shop");
+
+  const result = await prisma.product.create({ data: withCleanHtml(payload) });
   return result;
 };
 
-
-const updateProductIntoDB = async (
-  userEmail: string,
-  id: string,
-  payload: Product
-) => {
-  const user = await prisma.auth.findUniqueOrThrow({
-    where: { email: userEmail },
-  });
-  const product = await prisma.product.findUniqueOrThrow({
-    where: { id: id, shop: {status: "White"} },
+const findManageableProduct = async (actor: TActor, id: string, message: string) => {
+  const product = await prisma.product.findFirst({
+    where: { id, shop: { status: "White" } },
     include: { shop: true },
   });
-
-  if (product.shop.userId !== user.id) {
-    throw new AppError(
-      StatusCodes.FORBIDDEN,
-      "You are not allowed to update other vendor product"
-    );
+  if (!product) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Product not found");
   }
-  
+  assertCanManageShop(actor, product.shop.userId, message);
+  return product;
+};
+
+const updateProductIntoDB = async (actor: TActor, id: string, payload: TProductUpdateInput) => {
+  await findManageableProduct(actor, id, "You are not allowed to update other vendor product");
   const result = await prisma.product.update({
     where: { id },
-    data: payload,
+    data: withCleanHtml(payload),
   });
   return result;
 };
 
-const deleteProductIntoDB = async (userEmail: string, id: string) => {
-  const user = await prisma.auth.findUniqueOrThrow({
-    where: { email: userEmail },
-  });
-  const product = await prisma.product.findUniqueOrThrow({
-    where: { id: id, shop: {status: 'White'} },
-    include: { shop: true },
-  });
-
-  if (product.shop.userId !== user.id) {
-    throw new AppError(
-      StatusCodes.FORBIDDEN,
-      "You are not allowed to delete other vendor product"
-    );
-  }
+const deleteProductIntoDB = async (actor: TActor, id: string) => {
+  await findManageableProduct(actor, id, "You are not allowed to delete other vendor product");
   const result = await prisma.product.delete({
     where: { id },
   });

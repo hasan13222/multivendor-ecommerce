@@ -26,7 +26,10 @@ const getMyTransaction = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getMyShopTransaction = catchAsync(async (req: Request, res: Response) => {
-  const result = await transactionServices.getMyShopTransactionFromDB(req.params.shopId);
+  const result = await transactionServices.getMyShopTransactionFromDB(
+    { id: req.user.id, role: req.user.role },
+    req.params.shopId
+  );
 
   sendResponse(res, {
     status: StatusCodes.OK,

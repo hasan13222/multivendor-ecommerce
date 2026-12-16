@@ -16,10 +16,17 @@ export const verifyToken = (...requiredRoles: Role[]) => {
       throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
     }
     // check if the token is valid
-    const decoded = jwt.verify(
-      token,
-      config.access_token_secret as string
-    ) as JwtPayload;
+    let decoded: JwtPayload;
+    try {
+      decoded = jwt.verify(token, config.access_token_secret as string) as JwtPayload;
+    } catch {
+      throw new AppError(StatusCodes.UNAUTHORIZED, "Your session has expired or is invalid");
+    }
+
+    // Password-reset tokens share the access secret's family but must never act as a login.
+    if (decoded.purpose) {
+      throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+    }
 
     const { email, role } = decoded as JwtPayload;
 

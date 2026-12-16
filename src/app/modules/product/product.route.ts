@@ -24,7 +24,11 @@ router.delete(
   productController.deleteProduct
 );
 router.get("/", productController.getAllProduct);
-router.post("/cart", productController.getCartProduct);
+router.post(
+  "/cart",
+  validateRequest(productValidations.cartProductsValidationSchema),
+  productController.getCartProduct
+);
 router.get("/:id", productController.getSingleProduct);
 router.get("/shop/:shopId", productController.getShopProduct);
 

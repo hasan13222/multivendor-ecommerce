@@ -1,7 +1,7 @@
-import { Newsletter } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../constants/prismaClient";
 
-const createNewsletterIntoDB = async (payload: Newsletter) => {
+const createNewsletterIntoDB = async (payload: Prisma.NewsletterCreateInput) => {
   const result = await prisma.newsletter.create({ data: payload });
   return result;
 };

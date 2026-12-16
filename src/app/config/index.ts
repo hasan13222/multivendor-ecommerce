@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 import path from "path";
 
-dotenv.config({ path: path.join((process.cwd(), ".env")) });
+dotenv.config({ path: path.join(process.cwd(), ".env") });
 export default {
   port: process.env.PORT,
   database_url: process.env.DATABASE_URL,
@@ -14,4 +14,5 @@ export default {
   refresh_token_expires_in: process.env.REFRESH_TOKEN_EXPIRY_TIME,
   stripe_secret: process.env.STRIPE_SECRET_KEY,
   smtp_password: process.env.SMTP_PASSWORD,
+  client_url: process.env.CLIENT_URL || "https://multivendor-ecommerce-frontend-gilt.vercel.app",
 };

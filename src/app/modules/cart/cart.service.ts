@@ -1,29 +1,41 @@
-import { Cart } from "@prisma/client";
+import { StatusCodes } from "http-status-codes";
 import { prisma } from "../../constants/prismaClient";
+import AppError from "../../errors/AppError";
 
-const createCartIntoDB = async (payload: Cart) => {
-  const isProductAlreadyInUserCart = await prisma.cart.findFirst({
-    where: { userId: payload.userId, productId: payload.productId },
+type TCreateCartInput = { productId: string; qty: number };
+
+/** Adds the product to the user's cart, or bumps its quantity if it's already there. */
+const createCartIntoDB = async (userId: string, payload: TCreateCartInput) => {
+  const result = await prisma.cart.upsert({
+    where: { userId_productId: { userId, productId: payload.productId } },
+    create: { userId, productId: payload.productId, qty: payload.qty },
+    update: { qty: { increment: payload.qty } },
   });
-  if (isProductAlreadyInUserCart) {
-    return await prisma.cart.update({
-      where: { userId_productId: {userId: payload.userId, productId: payload.productId} },
-      data: { qty: isProductAlreadyInUserCart.qty + 1 },
-    });
+  return result;
+};
+
+const findOwnCartItem = async (userId: string, id: string) => {
+  const item = await prisma.cart.findFirst({ where: { id, userId } });
+  if (!item) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Cart item not found");
   }
-  const result = await prisma.cart.create({ data: payload });
+  return item;
+};
+
+const updateCartIntoDB = async (userId: string, id: string, payload: { qty: number }) => {
+  await findOwnCartItem(userId, id);
+  const result = await prisma.cart.update({ where: { id }, data: { qty: payload.qty } });
   return result;
 };
-const updateCartIntoDB = async (id: string, payload: Cart) => {
-  const result = await prisma.cart.update({ where: { id }, data: payload });
-  return result;
-};
-const deleteCartIntoDB = async (id: string) => {
+
+const deleteCartIntoDB = async (userId: string, id: string) => {
+  await findOwnCartItem(userId, id);
   const result = await prisma.cart.delete({ where: { id } });
   return result;
 };
-const getAllCartFromDB = async () => {
-  const result = await prisma.cart.findMany();
+
+const getMyCartFromDB = async (userId: string) => {
+  const result = await prisma.cart.findMany({ where: { userId } });
   return result;
 };
 
@@ -31,5 +43,5 @@ export const cartServices = {
   createCartIntoDB,
   updateCartIntoDB,
   deleteCartIntoDB,
-  getAllCartFromDB,
+  getMyCartFromDB,
 };
