@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Node + Express 4 REST API in TypeScript (`strict`, CommonJS, target es2016), compiled by `tsc` from `src/` to `dist/`.
 - PostgreSQL via Prisma 5 (`prisma/schema.prisma`). `npm install` runs `prisma generate` automatically.
 - Zod for request validation, JWT (`jsonwebtoken`) for auth, bcrypt, Stripe (payment intents), Nodemailer (Gmail SMTP).
-- Deployed on Vercel from the **compiled** `dist/server.js` (see `vercel.json`).
+- Deployed on Vercel from `src/server.ts`: `@vercel/node` compiles the TypeScript at deploy time (see `vercel.json`).
 - Dev server: `npm run dev` (ts-node-dev, port 5000 is hardcoded in `src/server.ts`).
 - Demo data: `npm run seed` runs `prisma/seed.ts` (additive, idempotent upserts with fixed UUIDs; connects via `DIRECT_URL`). All demo logins use password `Demo@123` (`admin@demo.com`, `vendor1-4@demo.com`, `customer1-10@demo.com`). Ask before seeding the `.env` (hosted) database.
 
@@ -39,7 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Guardrails
 
-- **`dist/` is committed and is what Vercel serves.** After any change in `src/`, run `npm run build` and commit the regenerated `dist/` files with the `src/` changes.
+- **Only TypeScript is committed.** `dist/` is build output and is git-ignored; never commit it. Vercel builds from `src/` itself.
 - Never commit `.env` or put secrets, keys or credentials in source. Add new settings to `config/index.ts` and read them from env.
 - Don't use `prisma migrate reset` or `db push`, and don't run any destructive SQL, against `DATABASE_URL` without asking first. It may point at a shared or hosted database.
 - Users are soft-deleted (`isDeleted`), and `status` must be `Active`. Respect these flags in queries; don't hard-delete users.
@@ -57,5 +57,5 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - Files run one at a time (shared DB). Use the helpers in `tests/e2e/helpers.ts` (`registerAndLogin`, `createAdmin`, `createShop`, `createCategory`, `createProduct`, `resetDatabase`).
   - Stripe is replaced with `vi.mock("stripe", ...)` in `purchase.e2e.test.ts`. Never call real external services from e2e tests.
   - Known bugs are recorded as `it.fails`. When you fix one, flip it to `it`.
-- CI (`.github/workflows/ci.yml`) runs on push to `main` and on PRs. Job `test`: `npm ci` → lint → build → fails if committed `dist/` differs from the build → `npm test`. Job `e2e`: a Postgres 16 service container, then `npm run test:e2e`.
+- CI (`.github/workflows/ci.yml`) runs on push to `main` and on PRs. Job `test`: `npm ci` → lint → build (type-check) → `npm test`. Job `e2e`: a Postgres 16 service container, then `npm run test:e2e`.
 - Before finishing a change, run `npm run lint`, `npm run build` and `npm test` (and `npm run test:e2e` if you have a test database). For endpoints that need the DB, also check them by hand against `npm run dev` with `curl`, and say which ones you checked.
