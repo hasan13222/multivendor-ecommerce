@@ -159,9 +159,6 @@ describe("ownership", () => {
 
   it("a customer can cancel their own processing order but not mark it delivered", async () => {
     const product = await createProduct(vendor, { shopId: shop.id, categoryId: category.id, name: "Order Item", price: 4 });
-    const order = await prisma.order.create({
-      data: { userId: customer.id, productId: product.id, qty: 1, price: 4, paymentStatus: "Paid" },
-    });
     await api().post("/api/order").set(customer.auth).send([{ productId: product.id, qty: 1 }]);
     const order = await prisma.order.findFirstOrThrow({ where: { userId: customer.id, productId: product.id } });
 
