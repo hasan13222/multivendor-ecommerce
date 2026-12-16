@@ -1,0 +1,911 @@
+[
+  {
+    "category": "Electronics",
+    "name": "iPhone 5s",
+    "brand": "Apple",
+    "code": "SMA-APP-IPH-121",
+    "description": "The iPhone 5s is a classic smartphone known for its compact design and advanced features during its release. While it's an older model, it still provides a reliable user experience.",
+    "long_description": "The iPhone 5s is a classic smartphone known for its compact design and advanced features during its release. While it's an older model, it still provides a reliable user experience. Made by Apple. Part of our smartphones collection, carefully selected for quality and value.",
+    "price": 200,
+    "discount": 26,
+    "stock": 25,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "Apple MacBook Pro 14 Inch Space Grey",
+    "brand": "Apple",
+    "code": "LAP-APP-APP-078",
+    "description": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display.",
+    "long_description": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display. Made by Apple. Part of our laptops collection, carefully selected for quality and value.",
+    "price": 2000,
+    "discount": 94,
+    "stock": 24,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "iPad Mini 2021 Starlight",
+    "brand": "Apple",
+    "code": "TAB-APP-IPA-159",
+    "description": "The iPad Mini 2021 in Starlight is a compact and powerful tablet from Apple. Featuring a stunning Retina display, powerful A-series chip, and a sleek design, it offers a premium tablet experience.",
+    "long_description": "The iPad Mini 2021 in Starlight is a compact and powerful tablet from Apple. Featuring a stunning Retina display, powerful A-series chip, and a sleek design, it offers a premium tablet experience. Made by Apple. Part of our tablets collection, carefully selected for quality and value.",
+    "price": 500,
+    "discount": 18,
+    "stock": 47,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/1.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/2.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "Amazon Echo Plus",
+    "brand": "Amazon",
+    "code": "MOB-AMA-AMA-099",
+    "description": "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control. It features premium sound quality and serves as a hub for controlling smart home devices.",
+    "long_description": "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control. It features premium sound quality and serves as a hub for controlling smart home devices. Made by Amazon. Part of our mobile accessories collection, carefully selected for quality and value.",
+    "price": 100,
+    "discount": 12,
+    "stock": 61,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "iPhone 6",
+    "brand": "Apple",
+    "code": "SMA-APP-IPH-122",
+    "description": "The iPhone 6 is a stylish and capable smartphone with a larger display and improved performance. It introduced new features and design elements, making it a popular choice in its time.",
+    "long_description": "The iPhone 6 is a stylish and capable smartphone with a larger display and improved performance. It introduced new features and design elements, making it a popular choice in its time. Made by Apple. Part of our smartphones collection, carefully selected for quality and value.",
+    "price": 300,
+    "discount": 20,
+    "stock": 60,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "Asus Zenbook Pro Dual Screen Laptop",
+    "brand": "Asus",
+    "code": "LAP-ASU-ASU-079",
+    "description": "The Asus Zenbook Pro Dual Screen Laptop is a high-performance device with dual screens, providing productivity and versatility for creative professionals.",
+    "long_description": "The Asus Zenbook Pro Dual Screen Laptop is a high-performance device with dual screens, providing productivity and versatility for creative professionals. Made by Asus. Part of our laptops collection, carefully selected for quality and value.",
+    "price": 1800,
+    "discount": 201,
+    "stock": 45,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "Samsung Galaxy Tab S8 Plus Grey",
+    "brand": "Samsung",
+    "code": "TAB-SAM-SAM-160",
+    "description": "The Samsung Galaxy Tab S8 Plus in Grey is a high-performance Android tablet by Samsung. With a large AMOLED display, powerful processor, and S Pen support, it's ideal for productivity and entertainment.",
+    "long_description": "The Samsung Galaxy Tab S8 Plus in Grey is a high-performance Android tablet by Samsung. With a large AMOLED display, powerful processor, and S Pen support, it's ideal for productivity and entertainment. Made by Samsung. Part of our tablets collection, carefully selected for quality and value.",
+    "price": 600,
+    "discount": 80,
+    "stock": 62,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/1.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/2.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "Apple Airpods",
+    "brand": "Apple",
+    "code": "MOB-APP-APP-100",
+    "description": "The Apple Airpods offer a seamless wireless audio experience. With easy pairing, high-quality sound, and Siri integration, they are perfect for on-the-go listening.",
+    "long_description": "The Apple Airpods offer a seamless wireless audio experience. With easy pairing, high-quality sound, and Siri integration, they are perfect for on-the-go listening. Made by Apple. Part of our mobile accessories collection, carefully selected for quality and value.",
+    "price": 130,
+    "discount": 20,
+    "stock": 67,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/2.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "iPhone 13 Pro",
+    "brand": "Apple",
+    "code": "SMA-APP-IPH-123",
+    "description": "The iPhone 13 Pro is a cutting-edge smartphone with a powerful camera system, high-performance chip, and stunning display. It offers advanced features for users who demand top-notch technology.",
+    "long_description": "The iPhone 13 Pro is a cutting-edge smartphone with a powerful camera system, high-performance chip, and stunning display. It offers advanced features for users who demand top-notch technology. Made by Apple. Part of our smartphones collection, carefully selected for quality and value.",
+    "price": 1100,
+    "discount": 103,
+    "stock": 56,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/3.webp"
+    ]
+  },
+  {
+    "category": "Electronics",
+    "name": "Huawei Matebook X Pro",
+    "brand": "Huawei",
+    "code": "LAP-HUA-HUA-080",
+    "description": "The Huawei Matebook X Pro is a slim and stylish laptop with a high-resolution touchscreen display, offering a premium experience for users on the go.",
+    "long_description": "The Huawei Matebook X Pro is a slim and stylish laptop with a high-resolution touchscreen display, offering a premium experience for users on the go. Made by Huawei. Part of our laptops collection, carefully selected for quality and value.",
+    "price": 1400,
+    "discount": 131,
+    "stock": 75,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Blue & Black Check Shirt",
+    "brand": "Fashion Trends",
+    "code": "MEN-FAS-BLU-083",
+    "description": "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern. Made from high-quality fabric, it's suitable for both casual and semi-formal occasions.",
+    "long_description": "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern. Made from high-quality fabric, it's suitable for both casual and semi-formal occasions. Made by Fashion Trends. Part of our mens shirts collection, carefully selected for quality and value.",
+    "price": 30,
+    "discount": 5,
+    "stock": 38,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Nike Air Jordan 1 Red And Black",
+    "brand": "Nike",
+    "code": "MEN-NIK-NIK-088",
+    "description": "The Nike Air Jordan 1 in Red and Black is an iconic basketball sneaker known for its stylish design and high-performance features, making it a favorite among sneaker enthusiasts and athletes.",
+    "long_description": "The Nike Air Jordan 1 in Red and Black is an iconic basketball sneaker known for its stylish design and high-performance features, making it a favorite among sneaker enthusiasts and athletes. Made by Nike. Part of our mens shoes collection, carefully selected for quality and value.",
+    "price": 150,
+    "discount": 6,
+    "stock": 7,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Black Women's Gown",
+    "brand": null,
+    "code": "WOM-BRD-BLA-177",
+    "description": "The Black Women's Gown is an elegant and timeless evening gown. With a sleek black design, it's perfect for formal events and special occasions, exuding sophistication and style.",
+    "long_description": "The Black Women's Gown is an elegant and timeless evening gown. With a sleek black design, it's perfect for formal events and special occasions, exuding sophistication and style. Part of our womens dresses collection, carefully selected for quality and value.",
+    "price": 130,
+    "discount": 14,
+    "stock": 25,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Black & Brown Slipper",
+    "brand": "Comfort Trends",
+    "code": "WOM-COM-BLA-185",
+    "description": "The Black & Brown Slipper is a comfortable and stylish choice for casual wear. Featuring a blend of black and brown colors, it adds a touch of sophistication to your relaxation.",
+    "long_description": "The Black & Brown Slipper is a comfortable and stylish choice for casual wear. Featuring a blend of black and brown colors, it adds a touch of sophistication to your relaxation. Made by Comfort Trends. Part of our womens shoes collection, carefully selected for quality and value.",
+    "price": 20,
+    "discount": 1,
+    "stock": 3,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Blue Women's Handbag",
+    "brand": "Fashionista",
+    "code": "WOM-FAS-BLU-172",
+    "description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality.",
+    "long_description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality. Made by Fashionista. Part of our womens bags collection, carefully selected for quality and value.",
+    "price": 50,
+    "discount": 9,
+    "stock": 76,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Black Sun Glasses",
+    "brand": "Fashion Shades",
+    "code": "SUN-FAS-BLA-154",
+    "description": "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses. They provide both UV protection and a fashionable look.",
+    "long_description": "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses. They provide both UV protection and a fashionable look. Made by Fashion Shades. Part of our sunglasses collection, carefully selected for quality and value.",
+    "price": 30,
+    "discount": 1,
+    "stock": 60,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/1.webp",
+      "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/2.webp",
+      "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Brown Leather Belt Watch",
+    "brand": "Fashion Timepieces",
+    "code": "MEN-FAS-BRO-093",
+    "description": "The Brown Leather Belt Watch is a stylish timepiece with a classic design. Featuring a genuine leather strap and a sleek dial, it adds a touch of sophistication to your look.",
+    "long_description": "The Brown Leather Belt Watch is a stylish timepiece with a classic design. Featuring a genuine leather strap and a sleek dial, it adds a touch of sophistication to your look. Made by Fashion Timepieces. Part of our mens watches collection, carefully selected for quality and value.",
+    "price": 90,
+    "discount": 5,
+    "stock": 32,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "IWC Ingenieur Automatic Steel",
+    "brand": "IWC",
+    "code": "WOM-IWC-ING-190",
+    "description": "The IWC Ingenieur Automatic Steel watch is a durable and sophisticated timepiece. With a stainless steel case and automatic movement, it combines precision and style for watch enthusiasts.",
+    "long_description": "The IWC Ingenieur Automatic Steel watch is a durable and sophisticated timepiece. With a stainless steel case and automatic movement, it combines precision and style for watch enthusiasts. Made by IWC. Part of our womens watches collection, carefully selected for quality and value.",
+    "price": 5000,
+    "discount": 473,
+    "stock": 90,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-watches/iwc-ingenieur-automatic-steel/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/iwc-ingenieur-automatic-steel/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/iwc-ingenieur-automatic-steel/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Blue Frock",
+    "brand": null,
+    "code": "TOP-BRD-BLU-162",
+    "description": "The Blue Frock is a charming and stylish dress for various occasions. With a vibrant blue color and a comfortable design, it adds a touch of elegance to your wardrobe.",
+    "long_description": "The Blue Frock is a charming and stylish dress for various occasions. With a vibrant blue color and a comfortable design, it adds a touch of elegance to your wardrobe. Part of our tops collection, carefully selected for quality and value.",
+    "price": 30,
+    "discount": 4,
+    "stock": 52,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/1.webp",
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/2.webp",
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/3.webp"
+    ]
+  },
+  {
+    "category": "Fashion",
+    "name": "Gigabyte Aorus Men Tshirt",
+    "brand": "Gigabyte",
+    "code": "MEN-GIG-GIG-084",
+    "description": "The Gigabyte Aorus Men Tshirt is a cool and casual shirt for gaming enthusiasts. With the Aorus logo and sleek design, it's perfect for expressing your gaming style.",
+    "long_description": "The Gigabyte Aorus Men Tshirt is a cool and casual shirt for gaming enthusiasts. With the Aorus logo and sleek design, it's perfect for expressing your gaming style. Made by Gigabyte. Part of our mens shirts collection, carefully selected for quality and value.",
+    "price": 25,
+    "discount": 0,
+    "stock": 90,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/3.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Annibale Colombo Bed",
+    "brand": "Annibale Colombo",
+    "code": "FUR-ANN-ANN-011",
+    "description": "The Annibale Colombo Bed is a luxurious and elegant bed frame, crafted with high-quality materials for a comfortable and stylish bedroom.",
+    "long_description": "The Annibale Colombo Bed is a luxurious and elegant bed frame, crafted with high-quality materials for a comfortable and stylish bedroom. Made by Annibale Colombo. Part of our furniture collection, carefully selected for quality and value.",
+    "price": 1900,
+    "discount": 163,
+    "stock": 88,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/1.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/2.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/3.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Decoration Swing",
+    "brand": null,
+    "code": "HOM-BRD-DEC-043",
+    "description": "The Decoration Swing is a charming addition to your home decor. Crafted with intricate details, it adds a touch of elegance and whimsy to any room.",
+    "long_description": "The Decoration Swing is a charming addition to your home decor. Crafted with intricate details, it adds a touch of elegance and whimsy to any room. Part of our home decoration collection, carefully selected for quality and value.",
+    "price": 60,
+    "discount": 6,
+    "stock": 47,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/1.webp",
+      "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/2.webp",
+      "https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/3.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Bamboo Spatula",
+    "brand": null,
+    "code": "KIT-BRD-BAM-048",
+    "description": "The Bamboo Spatula is a versatile kitchen tool made from eco-friendly bamboo. Ideal for flipping, stirring, and serving various dishes.",
+    "long_description": "The Bamboo Spatula is a versatile kitchen tool made from eco-friendly bamboo. Ideal for flipping, stirring, and serving various dishes. Part of our kitchen accessories collection, carefully selected for quality and value.",
+    "price": 8,
+    "discount": 0,
+    "stock": 37,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/bamboo-spatula/1.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Annibale Colombo Sofa",
+    "brand": "Annibale Colombo",
+    "code": "FUR-ANN-ANN-012",
+    "description": "The Annibale Colombo Sofa is a sophisticated and comfortable seating option, featuring exquisite design and premium upholstery for your living room.",
+    "long_description": "The Annibale Colombo Sofa is a sophisticated and comfortable seating option, featuring exquisite design and premium upholstery for your living room. Made by Annibale Colombo. Part of our furniture collection, carefully selected for quality and value.",
+    "price": 2500,
+    "discount": 360,
+    "stock": 60,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/1.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/2.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/3.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Family Tree Photo Frame",
+    "brand": null,
+    "code": "HOM-BRD-FAM-044",
+    "description": "The Family Tree Photo Frame is a sentimental and stylish way to display your cherished family memories. With multiple photo slots, it tells the story of your loved ones.",
+    "long_description": "The Family Tree Photo Frame is a sentimental and stylish way to display your cherished family memories. With multiple photo slots, it tells the story of your loved ones. Part of our home decoration collection, carefully selected for quality and value.",
+    "price": 30,
+    "discount": 4,
+    "stock": 77,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/home-decoration/family-tree-photo-frame/1.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Black Aluminium Cup",
+    "brand": null,
+    "code": "KIT-BRD-BLA-049",
+    "description": "The Black Aluminium Cup is a stylish and durable cup suitable for both hot and cold beverages. Its sleek black design adds a modern touch to your drinkware collection.",
+    "long_description": "The Black Aluminium Cup is a stylish and durable cup suitable for both hot and cold beverages. Its sleek black design adds a modern touch to your drinkware collection. Part of our kitchen accessories collection, carefully selected for quality and value.",
+    "price": 6,
+    "discount": 1,
+    "stock": 75,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/1.webp",
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-aluminium-cup/2.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Bedside Table African Cherry",
+    "brand": "Furniture Co.",
+    "code": "FUR-FUR-BED-013",
+    "description": "The Bedside Table in African Cherry is a stylish and functional addition to your bedroom, providing convenient storage space and a touch of elegance.",
+    "long_description": "The Bedside Table in African Cherry is a stylish and functional addition to your bedroom, providing convenient storage space and a touch of elegance. Made by Furniture Co.. Part of our furniture collection, carefully selected for quality and value.",
+    "price": 300,
+    "discount": 57,
+    "stock": 64,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/1.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/2.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/3.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "House Showpiece Plant",
+    "brand": null,
+    "code": "HOM-BRD-HOU-045",
+    "description": "The House Showpiece Plant is an artificial plant that brings a touch of nature to your home without the need for maintenance. It adds greenery and style to any space.",
+    "long_description": "The House Showpiece Plant is an artificial plant that brings a touch of nature to your home without the need for maintenance. It adds greenery and style to any space. Part of our home decoration collection, carefully selected for quality and value.",
+    "price": 40,
+    "discount": 3,
+    "stock": 28,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/1.webp",
+      "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/2.webp",
+      "https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/3.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Black Whisk",
+    "brand": null,
+    "code": "KIT-BRD-BLA-050",
+    "description": "The Black Whisk is a kitchen essential for whisking and beating ingredients. Its ergonomic handle and sleek design make it a practical and stylish tool.",
+    "long_description": "The Black Whisk is a kitchen essential for whisking and beating ingredients. Its ergonomic handle and sleek design make it a practical and stylish tool. Part of our kitchen accessories collection, carefully selected for quality and value.",
+    "price": 10,
+    "discount": 1,
+    "stock": 73,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/kitchen-accessories/black-whisk/1.webp"
+    ]
+  },
+  {
+    "category": "Home & Living",
+    "name": "Knoll Saarinen Executive Conference Chair",
+    "brand": "Knoll",
+    "code": "FUR-KNO-KNO-014",
+    "description": "The Knoll Saarinen Executive Conference Chair is a modern and ergonomic chair, perfect for your office or conference room with its timeless design.",
+    "long_description": "The Knoll Saarinen Executive Conference Chair is a modern and ergonomic chair, perfect for your office or conference room with its timeless design. Made by Knoll. Part of our furniture collection, carefully selected for quality and value.",
+    "price": 500,
+    "discount": 10,
+    "stock": 26,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/1.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/2.webp",
+      "https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Essence Mascara Lash Princess",
+    "brand": "Essence",
+    "code": "BEA-ESS-ESS-001",
+    "description": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.",
+    "long_description": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula. Made by Essence. Part of our beauty collection, carefully selected for quality and value.",
+    "price": 10,
+    "discount": 1,
+    "stock": 99,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Calvin Klein CK One",
+    "brand": "Calvin Klein",
+    "code": "FRA-CAL-CAL-006",
+    "description": "CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent. It's a versatile fragrance suitable for everyday wear.",
+    "long_description": "CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent. It's a versatile fragrance suitable for everyday wear. Made by Calvin Klein. Part of our fragrances collection, carefully selected for quality and value.",
+    "price": 50,
+    "discount": 1,
+    "stock": 29,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/1.webp",
+      "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/2.webp",
+      "https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Attitude Super Leaves Hand Soap",
+    "brand": "Attitude",
+    "code": "SKI-ATT-ATT-118",
+    "description": "Attitude Super Leaves Hand Soap is a natural and nourishing hand soap enriched with the goodness of super leaves. It cleanses and moisturizes your hands, leaving them feeling fresh and soft.",
+    "long_description": "Attitude Super Leaves Hand Soap is a natural and nourishing hand soap enriched with the goodness of super leaves. It cleanses and moisturizes your hands, leaving them feeling fresh and soft. Made by Attitude. Part of our skin care collection, carefully selected for quality and value.",
+    "price": 9,
+    "discount": 2,
+    "stock": 94,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/1.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/2.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Eyeshadow Palette with Mirror",
+    "brand": "Glamour Beauty",
+    "code": "BEA-GLA-EYE-002",
+    "description": "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it's convenient for on-the-go makeup application.",
+    "long_description": "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it's convenient for on-the-go makeup application. Made by Glamour Beauty. Part of our beauty collection, carefully selected for quality and value.",
+    "price": 20,
+    "discount": 4,
+    "stock": 34,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Chanel Coco Noir Eau De",
+    "brand": "Chanel",
+    "code": "FRA-CHA-CHA-007",
+    "description": "Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood. Perfect for evening occasions.",
+    "long_description": "Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood. Perfect for evening occasions. Made by Chanel. Part of our fragrances collection, carefully selected for quality and value.",
+    "price": 130,
+    "discount": 21,
+    "stock": 58,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/1.webp",
+      "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/2.webp",
+      "https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Olay Ultra Moisture Shea Butter Body Wash",
+    "brand": "Olay",
+    "code": "SKI-OLA-OLA-119",
+    "description": "Olay Ultra Moisture Shea Butter Body Wash is a luxurious body wash that hydrates and nourishes your skin with the moisturizing power of shea butter. Enjoy a rich lather and silky-smooth skin.",
+    "long_description": "Olay Ultra Moisture Shea Butter Body Wash is a luxurious body wash that hydrates and nourishes your skin with the moisturizing power of shea butter. Enjoy a rich lather and silky-smooth skin. Made by Olay. Part of our skin care collection, carefully selected for quality and value.",
+    "price": 13,
+    "discount": 2,
+    "stock": 34,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/1.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/2.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Powder Canister",
+    "brand": "Velvet Touch",
+    "code": "BEA-VEL-POW-003",
+    "description": "The Powder Canister is a finely milled setting powder designed to set makeup and control shine. With a lightweight and translucent formula, it provides a smooth and matte finish.",
+    "long_description": "The Powder Canister is a finely milled setting powder designed to set makeup and control shine. With a lightweight and translucent formula, it provides a smooth and matte finish. Made by Velvet Touch. Part of our beauty collection, carefully selected for quality and value.",
+    "price": 15,
+    "discount": 1,
+    "stock": 89,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/beauty/powder-canister/1.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Dior J'adore",
+    "brand": "Dior",
+    "code": "FRA-DIO-DIO-008",
+    "description": "J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine. It embodies femininity and sophistication.",
+    "long_description": "J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine. It embodies femininity and sophistication. Made by Dior. Part of our fragrances collection, carefully selected for quality and value.",
+    "price": 90,
+    "discount": 13,
+    "stock": 98,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/1.webp",
+      "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/2.webp",
+      "https://cdn.dummyjson.com/product-images/fragrances/dior-j'adore/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Vaseline Men Body and Face Lotion",
+    "brand": "Vaseline",
+    "code": "SKI-VAS-VAS-120",
+    "description": "Vaseline Men Body and Face Lotion is a specially formulated lotion designed to provide long-lasting moisture to men's skin. It absorbs quickly and helps keep the skin hydrated and healthy.",
+    "long_description": "Vaseline Men Body and Face Lotion is a specially formulated lotion designed to provide long-lasting moisture to men's skin. It absorbs quickly and helps keep the skin hydrated and healthy. Made by Vaseline. Part of our skin care collection, carefully selected for quality and value.",
+    "price": 10,
+    "discount": 1,
+    "stock": 95,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/1.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/2.webp",
+      "https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/3.webp"
+    ]
+  },
+  {
+    "category": "Beauty",
+    "name": "Red Lipstick",
+    "brand": "Chic Cosmetics",
+    "code": "BEA-CHI-LIP-004",
+    "description": "The Red Lipstick is a classic and bold choice for adding a pop of color to your lips. With a creamy and pigmented formula, it provides a vibrant and long-lasting finish.",
+    "long_description": "The Red Lipstick is a classic and bold choice for adding a pop of color to your lips. With a creamy and pigmented formula, it provides a vibrant and long-lasting finish. Made by Chic Cosmetics. Part of our beauty collection, carefully selected for quality and value.",
+    "price": 13,
+    "discount": 2,
+    "stock": 91,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "American Football",
+    "brand": null,
+    "code": "SPO-BRD-AME-137",
+    "description": "The American Football is a classic ball used in American football games. It is designed for throwing and catching, making it an essential piece of equipment for the sport.",
+    "long_description": "The American Football is a classic ball used in American football games. It is designed for throwing and catching, making it an essential piece of equipment for the sport. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 20,
+    "discount": 1,
+    "stock": 53,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/american-football/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Baseball Ball",
+    "brand": null,
+    "code": "SPO-BRD-BAS-138",
+    "description": "The Baseball Ball is a standard baseball used in baseball games. It features a durable leather cover and is designed for pitching, hitting, and fielding in the game of baseball.",
+    "long_description": "The Baseball Ball is a standard baseball used in baseball games. It features a durable leather cover and is designed for pitching, hitting, and fielding in the game of baseball. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 9,
+    "discount": 0,
+    "stock": 100,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-ball/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Baseball Glove",
+    "brand": null,
+    "code": "SPO-BRD-BAS-139",
+    "description": "The Baseball Glove is a protective glove worn by baseball players. It is designed to catch and field the baseball, providing players with comfort and control during the game.",
+    "long_description": "The Baseball Glove is a protective glove worn by baseball players. It is designed to catch and field the baseball, providing players with comfort and control during the game. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 25,
+    "discount": 1,
+    "stock": 22,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/1.webp",
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/2.webp",
+      "https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/3.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Basketball",
+    "brand": null,
+    "code": "SPO-BRD-BAS-140",
+    "description": "The Basketball is a standard ball used in basketball games. It is designed for dribbling, shooting, and passing in the game of basketball, suitable for both indoor and outdoor play.",
+    "long_description": "The Basketball is a standard ball used in basketball games. It is designed for dribbling, shooting, and passing in the game of basketball, suitable for both indoor and outdoor play. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 15,
+    "discount": 1,
+    "stock": 75,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Basketball Rim",
+    "brand": null,
+    "code": "SPO-BRD-BAS-141",
+    "description": "The Basketball Rim is a sturdy hoop and net assembly mounted on a basketball backboard. It provides a target for shooting and scoring in the game of basketball.",
+    "long_description": "The Basketball Rim is a sturdy hoop and net assembly mounted on a basketball backboard. It provides a target for shooting and scoring in the game of basketball. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 40,
+    "discount": 3,
+    "stock": 43,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/basketball-rim/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Cricket Ball",
+    "brand": null,
+    "code": "SPO-BRD-CRI-142",
+    "description": "The Cricket Ball is a hard leather ball used in the sport of cricket. It is bowled and batted in the game, and its hardness and seam contribute to the dynamics of cricket play.",
+    "long_description": "The Cricket Ball is a hard leather ball used in the sport of cricket. It is bowled and batted in the game, and its hardness and seam contribute to the dynamics of cricket play. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 13,
+    "discount": 1,
+    "stock": 30,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-ball/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Cricket Bat",
+    "brand": null,
+    "code": "SPO-BRD-CRI-143",
+    "description": "The Cricket Bat is an essential piece of cricket equipment used by batsmen to hit the cricket ball. It is made of wood and comes in various sizes and designs.",
+    "long_description": "The Cricket Bat is an essential piece of cricket equipment used by batsmen to hit the cricket ball. It is made of wood and comes in various sizes and designs. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 30,
+    "discount": 1,
+    "stock": 98,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-bat/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Cricket Helmet",
+    "brand": null,
+    "code": "SPO-BRD-CRI-144",
+    "description": "The Cricket Helmet is a protective headgear worn by cricket players, especially batsmen and wicketkeepers. It provides protection against fast bowling and bouncers.",
+    "long_description": "The Cricket Helmet is a protective headgear worn by cricket players, especially batsmen and wicketkeepers. It provides protection against fast bowling and bouncers. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 45,
+    "discount": 4,
+    "stock": 10,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/1.webp",
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/2.webp",
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/3.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Cricket Wicket",
+    "brand": null,
+    "code": "SPO-BRD-CRI-145",
+    "description": "The Cricket Wicket is a set of three stumps and two bails, forming a wicket used in the sport of cricket. Batsmen aim to protect the wicket while scoring runs.",
+    "long_description": "The Cricket Wicket is a set of three stumps and two bails, forming a wicket used in the sport of cricket. Batsmen aim to protect the wicket while scoring runs. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 30,
+    "discount": 5,
+    "stock": 25,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/cricket-wicket/1.webp"
+    ]
+  },
+  {
+    "category": "Sports",
+    "name": "Feather Shuttlecock",
+    "brand": null,
+    "code": "SPO-BRD-FEA-146",
+    "description": "The Feather Shuttlecock is used in the sport of badminton. It features natural feathers and is designed for high-speed play, providing stability and accuracy during matches.",
+    "long_description": "The Feather Shuttlecock is used in the sport of badminton. It features natural feathers and is designed for high-speed play, providing stability and accuracy during matches. Part of our sports accessories collection, carefully selected for quality and value.",
+    "price": 6,
+    "discount": 0,
+    "stock": 95,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/sports-accessories/feather-shuttlecock/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Apple",
+    "brand": null,
+    "code": "GRO-BRD-APP-016",
+    "description": "Fresh and crisp apples, perfect for snacking or incorporating into various recipes.",
+    "long_description": "Fresh and crisp apples, perfect for snacking or incorporating into various recipes. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 2,
+    "discount": 0,
+    "stock": 8,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/apple/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Beef Steak",
+    "brand": null,
+    "code": "GRO-BRD-BEE-017",
+    "description": "High-quality beef steak, great for grilling or cooking to your preferred level of doneness.",
+    "long_description": "High-quality beef steak, great for grilling or cooking to your preferred level of doneness. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 13,
+    "discount": 1,
+    "stock": 86,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/beef-steak/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Cat Food",
+    "brand": null,
+    "code": "GRO-BRD-FOO-018",
+    "description": "Nutritious cat food formulated to meet the dietary needs of your feline friend.",
+    "long_description": "Nutritious cat food formulated to meet the dietary needs of your feline friend. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 9,
+    "discount": 1,
+    "stock": 46,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/cat-food/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Chicken Meat",
+    "brand": null,
+    "code": "GRO-BRD-CHI-019",
+    "description": "Fresh and tender chicken meat, suitable for various culinary preparations.",
+    "long_description": "Fresh and tender chicken meat, suitable for various culinary preparations. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 10,
+    "discount": 1,
+    "stock": 97,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/chicken-meat/1.webp",
+      "https://cdn.dummyjson.com/product-images/groceries/chicken-meat/2.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Cooking Oil",
+    "brand": null,
+    "code": "GRO-BRD-COO-020",
+    "description": "Versatile cooking oil suitable for frying, sautéing, and various culinary applications.",
+    "long_description": "Versatile cooking oil suitable for frying, sautéing, and various culinary applications. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 5,
+    "discount": 0,
+    "stock": 10,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/cooking-oil/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Cucumber",
+    "brand": null,
+    "code": "GRO-BRD-CUC-021",
+    "description": "Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side.",
+    "long_description": "Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 1,
+    "discount": 0,
+    "stock": 84,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/cucumber/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Dog Food",
+    "brand": null,
+    "code": "GRO-BRD-FOO-022",
+    "description": "Specially formulated dog food designed to provide essential nutrients for your canine companion.",
+    "long_description": "Specially formulated dog food designed to provide essential nutrients for your canine companion. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 11,
+    "discount": 1,
+    "stock": 71,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/dog-food/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Eggs",
+    "brand": null,
+    "code": "GRO-BRD-EGG-023",
+    "description": "Fresh eggs, a versatile ingredient for baking, cooking, or breakfast.",
+    "long_description": "Fresh eggs, a versatile ingredient for baking, cooking, or breakfast. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 3,
+    "discount": 0,
+    "stock": 9,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/eggs/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Fish Steak",
+    "brand": null,
+    "code": "GRO-BRD-FIS-024",
+    "description": "Quality fish steak, suitable for grilling, baking, or pan-searing.",
+    "long_description": "Quality fish steak, suitable for grilling, baking, or pan-searing. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 15,
+    "discount": 1,
+    "stock": 74,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/fish-steak/1.webp"
+    ]
+  },
+  {
+    "category": "Groceries",
+    "name": "Green Bell Pepper",
+    "brand": null,
+    "code": "GRO-BRD-GRE-025",
+    "description": "Fresh and vibrant green bell pepper, perfect for adding color and flavor to your dishes.",
+    "long_description": "Fresh and vibrant green bell pepper, perfect for adding color and flavor to your dishes. Part of our groceries collection, carefully selected for quality and value.",
+    "price": 1,
+    "discount": 0,
+    "stock": 33,
+    "images": [
+      "https://cdn.dummyjson.com/product-images/groceries/green-bell-pepper/1.webp"
+    ]
+  }
+]
