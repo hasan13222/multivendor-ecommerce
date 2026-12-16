@@ -111,6 +111,21 @@ describe("products", () => {
     novel = await createProduct(vendor, { shopId: shop.id, categoryId: books.id, name: "Mystery Novel", price: 15 });
   });
 
+  it("refuses to delete a category that still has products", async () => {
+    const res = await api().delete(`/api/category/${books.id}`).set(admin.auth);
+    expect(res.status).toBe(409);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toMatch(/1 product still uses this category/);
+
+    const list = await api().get("/api/category");
+    expect(list.body.data.map((c: { id: string }) => c.id)).toContain(books.id);
+  });
+
+  it("returns 404 when deleting a category that does not exist", async () => {
+    const res = await api().delete("/api/category/00000000-0000-0000-0000-000000000000").set(admin.auth);
+    expect(res.status).toBe(404);
+  });
+
   it("lists products publicly with category and pagination meta", async () => {
     const res = await api().get("/api/product");
     expect(res.status).toBe(200);
