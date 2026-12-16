@@ -59,11 +59,11 @@ const orderPayment = catchAsync(async (req: Request, res: Response) => {
     },
   });
 
-  const transactionResult = await orderServices.createTransactionIntoDB({
-    productId: req.body.productId,
-    userId: req.user.id,
-    amount: Number(req.body.amount),
-  });
+   await orderServices.createTransactionIntoDB({
+     productId: req.body.productId,
+     userId: req.user.id,
+     amount: Number(req.body.amount),
+   })
 
   sendResponse(res, {
     status: StatusCodes.OK,
