@@ -9,6 +9,7 @@ dotenv_1.default.config({ path: path_1.default.join((process.cwd(), ".env")) });
 exports.default = {
     port: process.env.PORT,
     database_url: process.env.DATABASE_URL,
+    direct_url: process.env.DIRECT_URL,
     bcrypt_salt_rounds: process.env.SALT,
     node_env: process.env.NODE_ENV,
     access_token_secret: process.env.ACCESS_TOKEN_SECRET_KEY,
