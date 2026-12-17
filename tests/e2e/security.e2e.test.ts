@@ -50,7 +50,7 @@ describe("password reset", () => {
     expect(known.status).toBe(200);
     expect(unknown.status).toBe(200);
     expect(known.body.message).toBe(unknown.body.message);
-    expect(known.body.message).toMatch(/If an account exists/);
+    expect(known.body.message).toBe("We have sent a password reset link.");
     expect(known.body.data).toEqual(unknown.body.data);
     expect(mail.sendEmail).toHaveBeenCalledTimes(1);
     expect(mail.sendEmail.mock.calls[0][0]).toBe(customer.email);
@@ -63,7 +63,7 @@ describe("password reset", () => {
 
     const res = await api().post("/api/auth/forget-password").send({ email: blocked.email });
     expect(res.status).toBe(200);
-    expect(res.body.message).toMatch(/If an account exists/);
+    expect(res.body.message).toBe("We have sent a password reset link.");
     expect(mail.sendEmail).not.toHaveBeenCalled();
   });
 
