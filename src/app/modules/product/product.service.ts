@@ -5,7 +5,7 @@ import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
 import { StatusCodes } from "http-status-codes";
 import { TMeta } from "../../utils/sendResponse";
-import { MAX_PRODUCT_LIMIT } from "./product.validation";
+import { MAX_PRODUCT_LIMIT, PRODUCT_SORTS } from "./product.validation";
 
 type TProductCreateInput = Omit<Prisma.ProductUncheckedCreateInput, "id">;
 type TProductUpdateInput = Omit<Prisma.ProductUncheckedUpdateInput, "id" | "shopId">;
@@ -61,8 +61,23 @@ export type TProductQuery = {
   category?: string;
   minPrice?: number;
   maxPrice?: number;
+  sort?: (typeof PRODUCT_SORTS)[number];
   limit?: number;
   page?: number;
+};
+
+// Every order ends on id so pages never repeat or skip products that tie.
+const productListOrder = (
+  sort: TProductQuery["sort"]
+): Prisma.ProductOrderByWithRelationInput[] => {
+  switch (sort) {
+    case "price_asc":
+      return [{ price: "asc" }, { id: "asc" }];
+    case "price_desc":
+      return [{ price: "desc" }, { id: "asc" }];
+    default:
+      return [{ shop: { followedShop: { _count: "desc" } } }, { id: "asc" }];
+  }
 };
 
 const DEFAULT_LIMIT = MAX_PRODUCT_LIMIT;
@@ -114,16 +129,7 @@ const getAllProductFromDB = async (params: TProductQuery) => {
     },
     take: limit,
     skip: (page - 1) * limit,
-    orderBy: [
-      {
-        shop: {
-          followedShop: {
-            _count: "desc",
-          },
-          
-        },
-      },
-    ],
+    orderBy: productListOrder(params.sort),
   });
 
   const meta: TMeta = { page, total: totalProducts, limit };
