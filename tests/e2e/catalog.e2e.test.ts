@@ -147,6 +147,22 @@ describe("products", () => {
     expect(byPrice.body.data.map((p: { id: string }) => p.id)).toEqual([phone.id]);
   });
 
+  it("sorts by price either way, and rejects an unknown sort", async () => {
+    const ids = (res: { body: { data: { id: string }[] } }) => res.body.data.map((p) => p.id);
+
+    const cheapest = await api().get("/api/product").query({ sort: "price_asc" });
+    expect(ids(cheapest)).toEqual([novel.id, phone.id, laptop.id]);
+
+    const dearest = await api().get("/api/product").query({ sort: "price_desc" });
+    expect(ids(dearest)).toEqual([laptop.id, phone.id, novel.id]);
+
+    const empty = await api().get("/api/product").query({ sort: "" });
+    expect(empty.status).toBe(200);
+
+    const bad = await api().get("/api/product").query({ sort: "random" });
+    expect(bad.status).toBe(400);
+  });
+
   it("paginates with limit and page", async () => {
     const page1 = await api().get("/api/product").query({ limit: 2, page: 1 });
     const page2 = await api().get("/api/product").query({ limit: 2, page: 2 });

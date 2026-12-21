@@ -43,12 +43,19 @@ const optionalNumber = z.preprocess(
 
 export const MAX_PRODUCT_LIMIT = 1000;
 
+// "" (what the storefront sends by default) keeps the popular order.
+export const PRODUCT_SORTS = ["popular", "price_asc", "price_desc"] as const;
+
 const productListQuerySchema = z.object({
   query: z.object({
     searchTerm: z.string().max(100).optional(),
     category: z.string().max(100).optional(),
     minPrice: optionalNumber,
     maxPrice: optionalNumber,
+    sort: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.enum(PRODUCT_SORTS).optional()
+    ),
     limit: z.preprocess(
       (value) => (value === "" || value === undefined ? undefined : Number(value)),
       z.number().int().min(1).optional()
