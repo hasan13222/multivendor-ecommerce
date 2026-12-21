@@ -62,6 +62,8 @@ describe("register and login", () => {
 
     const second = await api().post("/api/auth/register").send(body);
     expect(second.body.success).toBe(false);
+    expect(second.status).toBe(409);
+    expect(second.body.message).toBe("An account with this email already exists");
     expect(await prisma.auth.count({ where: { email } })).toBe(1);
   });
 
@@ -118,7 +120,7 @@ describe("tokens and passwords", () => {
 
   it("changes the password: the new one works and the old one stops working", async () => {
     const user = await registerAndLogin("Customer");
-    const newPassword = "brand-new-pass";
+    const newPassword = "brand-new-pass-1!";
 
     const res = await api()
       .post("/api/auth/change-password")
@@ -137,7 +139,7 @@ describe("tokens and passwords", () => {
     const res = await api()
       .post("/api/auth/change-password")
       .set(user.auth)
-      .send({ oldPassword: "wrong", newPassword: "whatever" });
+      .send({ oldPassword: "wrong", newPassword: "whatever-1!" });
     expect(res.body.success).toBe(false);
     await expect(login(user.email)).resolves.toMatchObject({ email: user.email });
   });
@@ -233,7 +235,7 @@ describe("error answers", () => {
     const res = await api()
       .post("/api/auth/change-password")
       .set(user.auth)
-      .send({ oldPassword: "wrong-one", newPassword: "whatever-1" });
+      .send({ oldPassword: "wrong-one", newPassword: "whatever-1!" });
     expect(res.status).toBe(400);
     expect(res.body.message).toBe("Old password is incorrect");
   });
