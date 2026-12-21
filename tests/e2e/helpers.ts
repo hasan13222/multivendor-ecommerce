@@ -27,7 +27,7 @@ export const resetDatabase = async () => {
   await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${list} CASCADE`);
 };
 
-export const PASSWORD = "secret-pass-123";
+export const PASSWORD = "secret-pass-123!";
 
 let counter = 0;
 export const uniqueEmail = (prefix: string) => `${prefix}-${Date.now()}-${++counter}@e2e.test`;

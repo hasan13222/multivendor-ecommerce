@@ -26,8 +26,14 @@ export type TSafeUser = Prisma.AuthGetPayload<{ select: typeof safeUserSelect }>
 type TRegisterInput = Pick<Auth, "email" | "password" | "role"> & { name?: string };
 
 const registerUserIntoDb = async (payload: TRegisterInput): Promise<TSafeUser> => {
-  const result = await prisma.auth.create({ data: payload, select: safeUserSelect });
-  return result;
+  try {
+    return await prisma.auth.create({ data: payload, select: safeUserSelect });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      throw new AppError(StatusCodes.CONFLICT, "An account with this email already exists");
+    }
+    throw err;
+  }
 };
 
 const getAllUserFromDb = async (): Promise<TSafeUser[]> => {

@@ -76,18 +76,18 @@ describe("password reset", () => {
     const res = await api()
       .post("/api/auth/reset-password")
       .set("Authorization", `Bearer ${token}`)
-      .send({ newPassword: "new-secret-1", email: victim.email });
+      .send({ newPassword: "new-secret-1!", email: victim.email });
     expect(res.status).toBe(200);
     expect(res.body.data.email).toBe(requester.email);
 
-    await expect(login(requester.email, "new-secret-1")).resolves.toMatchObject({ id: requester.id });
+    await expect(login(requester.email, "new-secret-1!")).resolves.toMatchObject({ id: requester.id });
     await expect(login(victim.email, PASSWORD)).resolves.toMatchObject({ id: victim.id });
 
     // The token is single-use: the password hash it was bound to has changed.
     const again = await api()
       .post("/api/auth/reset-password")
       .set("Authorization", `Bearer ${token}`)
-      .send({ newPassword: "new-secret-2" });
+      .send({ newPassword: "new-secret-2!" });
     expect(again.status).toBe(401);
   });
 
@@ -95,7 +95,7 @@ describe("password reset", () => {
     const withAccess = await api()
       .post("/api/auth/reset-password")
       .set(customer.auth)
-      .send({ newPassword: "whatever-1" });
+      .send({ newPassword: "whatever-1!" });
     expect(withAccess.status).toBe(401);
 
     await api().post("/api/auth/forget-password").send({ email: customer.email });
