@@ -1,10 +1,16 @@
 import app from "./app";
 import { Server } from "http";
-import config, { assertConfig } from "./app/config";
+import settings, { assertConfig } from "./app/config";
+
+/**
+ * Read by Vercel's build, which looks for exactly this name and shape: the seconds one request
+ * may run. Assistant answers stream for up to AI_RUN_TIMEOUT_MS, which must stay below it.
+ */
+export const config = { maxDuration: 60 };
 
 assertConfig();
 
-const port = Number(config.port) || 5000;
+const port = Number(settings.port) || 5000;
 const server: Server = app.listen(port, () => {
   console.log(`Multi Vendor Ecommerce is listening on port ${port}`);
 });

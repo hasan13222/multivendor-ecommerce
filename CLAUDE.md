@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Technology
 
-- Node + Express 4 REST API in TypeScript (`strict`, CommonJS, target es2016), compiled by `tsc` from `src/` to `dist/`.
+- Node + Express 4 REST API in TypeScript (`strict`, target es2016; `"module": "node16"` emits CommonJS but keeps `await import()` real), compiled by `tsc` from `src/` to `dist/`.
 - PostgreSQL via Prisma 5 (`prisma/schema.prisma`). `npm install` runs `prisma generate` automatically.
 - Zod for request validation, JWT (`jsonwebtoken`) for auth, bcrypt, Stripe (payment intents), Nodemailer (Gmail SMTP).
 - Deployed on Vercel from `src/server.ts`: `@vercel/node` compiles the TypeScript at deploy time (see `vercel.json`).
@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Each new module's router must be registered in the `moduleRouters` array in `src/app/routes/index.ts`.
 - Layering: route → middleware (`verifyToken`, `validateRequest`) → controller → service → Prisma. Only services talk to Prisma; controllers handle HTTP only.
 - Use the shared Prisma client from `src/app/constants/prismaClient.ts`; never create another `new PrismaClient()`.
-- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. `assertConfig()` (called from `server.ts`) refuses to start without `DATABASE_URL`, the two token secrets or `STRIPE_SECRET_KEY`, and warns about the rest. Optional: `CLIENT_URL` (frontend origin, used in reset links and the default CORS list), `CORS_ORIGINS` (comma-separated, overrides the CORS list), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`), `SMTP_USER` + `SMTP_PASSWORD` (Gmail sender; without them reset emails are skipped and logged), `PORT`.
+- Env vars are read only through `src/app/config/index.ts`, never `process.env` directly elsewhere. Required: `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET_KEY`, `REFRESH_TOKEN_SECRET_KEY`, `ACCESS_TOKEN_EXPIRY_TIME`, `REFRESH_TOKEN_EXPIRY_TIME`, `SALT`, `NODE_ENV`, `STRIPE_SECRET_KEY`, `SMTP_PASSWORD`. `assertConfig()` (called from `server.ts`) refuses to start without `DATABASE_URL`, the two token secrets or `STRIPE_SECRET_KEY`, and warns about the rest. Optional: `CLIENT_URL` (frontend origin, used in reset links and the default CORS list), `CORS_ORIGINS` (comma-separated, overrides the CORS list), `STRIPE_WEBHOOK_SECRET` (needed for `POST /api/order/webhook`), `SMTP_USER` + `SMTP_PASSWORD` (Gmail sender; without them reset emails are skipped and logged), `PORT`, and the `AI_*` / `OPENAI_API_KEY` group (see `.env.example`).
 - Password reset uses single-use tokens from `utils/resetToken.ts`, accepted only by `verifyResetToken()`; `verifyToken` rejects them.
 - Auth: `verifyToken(...roles: Role[])` checks the Bearer token, loads the active, non-deleted `Auth` user and sets `req.user` (JWT payload + `id`, with `role` from the database). It answers 401 for a missing/bad/expired token or an inactive account, and 403 for a wrong role. `verifyToken()` with no roles means any logged-in user. Roles come from the Prisma `Role` enum (`Admin`, `Vendor`, `Customer`).
 
@@ -27,6 +27,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The server prices every order (`order/order.pricing.ts`): current product prices, 15% VAT and the coupon, in integer cents. Never accept prices or totals from the client.
 - `POST /order/quote` prices a cart; `POST /order/checkout` creates the Stripe PaymentIntent and `Pending` orders; `POST /order/confirm-payment` and the Stripe webhook (`POST /api/order/webhook`, mounted in `app.ts` before `express.json()` because it needs the raw body) call `fulfilPaymentIntoDB`, which is idempotent: it marks orders `Paid`, takes stock and records one transaction per shop.
 - Order lists only show `paymentStatus: "Paid"` orders. Use the shared `stripe` client from `utils/stripe.ts`.
+
+## AI assistant
+
+- Lives in `src/app/modules/ai/`; design and phase log in `docs/ai-agent/` (read `architecture.md` before changing it).
+- `ai` and `@ai-sdk/langchain` are ESM-only. Never `import` an AI package at the top of a file in `src/`: load it through `agent/runtime.ts` (`await import()`), and import types with `import type … with { "resolution-mode": "import" }`. `tests/ai/dist.test.ts` runs the compiled server to check this.
+- Everything sent to the browser goes through `stream/bridge.ts`, an allowlist. Tools are built with `defineTool` and call existing services, which must enforce ownership themselves.
+- Tests replace `agent/model.ts` with `tests/ai/scriptedModel.ts`. Never call a real provider from a test.
 
 ## Conventions
 

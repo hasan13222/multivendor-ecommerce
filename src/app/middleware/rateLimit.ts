@@ -20,3 +20,14 @@ const limiter = (limit: number, windowMinutes: number) =>
 export const authLimiter = limiter(20, 15);
 /** Contact form and newsletter sign-up. */
 export const formLimiter = limiter(10, 60);
+
+/** Assistant messages, which cost money: per account when logged in, else per address. Runs after optionalAuth. */
+export const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: (req) => (req.user ? 60 : 20),
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : `ip:${req.ip}`),
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: () => config.node_env === "test",
+  message: { success: false, message: "You're sending messages too quickly. Please try again later." },
+});

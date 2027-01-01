@@ -11,6 +11,8 @@ const list = (value: string | undefined) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const DEFAULT_AI_RUN_TIMEOUT_MS = 45_000;
+
 const config = {
   port: process.env.PORT,
   database_url: process.env.DATABASE_URL,
@@ -31,6 +33,16 @@ const config = {
   cors_origins: list(process.env.CORS_ORIGINS).length
     ? list(process.env.CORS_ORIGINS)
     : ["http://localhost:5173", process.env.CLIENT_URL || DEFAULT_CLIENT_URL],
+  ai: {
+    /** Off without a key and a model name, or when AI_ENABLED=false (the kill switch). */
+    enabled:
+      process.env.AI_ENABLED?.trim().toLowerCase() !== "false" &&
+      Boolean(process.env.OPENAI_API_KEY && process.env.AI_MODEL),
+    openai_api_key: process.env.OPENAI_API_KEY,
+    model: process.env.AI_MODEL,
+    /** One assistant turn is stopped after this long. Keep it below the host's function limit. */
+    run_timeout_ms: Number(process.env.AI_RUN_TIMEOUT_MS) || DEFAULT_AI_RUN_TIMEOUT_MS,
+  },
 };
 
 // The server can't work at all without these.

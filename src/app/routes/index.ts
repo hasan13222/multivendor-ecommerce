@@ -10,6 +10,7 @@ import { couponRoutes } from "../modules/coupon/coupon.route";
 import { contactRoutes } from "../modules/contact/contact.route";
 import { newsletterRoutes } from "../modules/newsletter/newsletter.route";
 import { transactionRoutes } from "../modules/transaction/transaction.route";
+import { aiRoutes } from "../modules/ai/ai.route";
 
 const router = express.Router();
 
@@ -57,6 +58,10 @@ const moduleRouters = [
   {
     path: "/transaction",
     routes: transactionRoutes,
+  },
+  {
+    path: "/ai",
+    routes: aiRoutes,
   },
 ];
 
