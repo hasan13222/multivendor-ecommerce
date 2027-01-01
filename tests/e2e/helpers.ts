@@ -18,6 +18,7 @@ const TABLES = [
   "Coupon",
   "Contact",
   "Newsletter",
+  "AssistantUsage",
   "Auth",
 ];
 

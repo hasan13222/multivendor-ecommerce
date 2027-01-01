@@ -11,6 +11,11 @@ const list = (value: string | undefined) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const positiveInt = (value: string | undefined, fallback: number) => {
+  const parsed = Number(value);
+  return value && Number.isInteger(parsed) && parsed >= 0 ? parsed : fallback;
+};
+
 const config = {
   port: process.env.PORT,
   database_url: process.env.DATABASE_URL,
@@ -25,6 +30,11 @@ const config = {
   stripe_webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
   smtp_user: process.env.SMTP_USER,
   smtp_password: process.env.SMTP_PASSWORD,
+  /** Eco AI assistant. Without a key its endpoint answers 503 and everything else works. */
+  gemini_api_key: process.env.GEMINI_API_KEY,
+  gemini_model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
+  assistant_daily_limit_per_visitor: positiveInt(process.env.ASSISTANT_DAILY_LIMIT_PER_VISITOR, 200),
+  assistant_daily_limit_total: positiveInt(process.env.ASSISTANT_DAILY_LIMIT_TOTAL, 3000),
   /** The storefront's origin, used in emailed links. */
   client_url: process.env.CLIENT_URL || DEFAULT_CLIENT_URL,
   /** Origins allowed by CORS: CORS_ORIGINS (comma-separated), else localhost and CLIENT_URL. */

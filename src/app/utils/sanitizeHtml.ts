@@ -25,3 +25,15 @@ export const sanitizeRichText = (html: string) =>
       a: sanitize.simpleTransform("a", { rel: "noopener noreferrer" }),
     },
   });
+
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&nbsp;": " " };
+
+/** The text of an HTML fragment on one line, without tags, cut to `maxLength` characters. */
+export const toPlainText = (html: string, maxLength: number) => {
+  // A space before each tag keeps the words of neighbouring paragraphs apart.
+  const text = sanitize(html.replace(/</g, " <"), { allowedTags: [], allowedAttributes: {} })
+    .replace(/&(?:amp|lt|gt|quot|nbsp);/g, (entity) => ENTITIES[entity])
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+};
