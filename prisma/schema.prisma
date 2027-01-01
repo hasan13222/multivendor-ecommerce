@@ -204,3 +204,15 @@ model Newsletter {
   email     String
   createdAt DateTime @default(now())
 }
+
+/// Eco AI requests and tokens per UTC day. No address and no message text is stored.
+model AssistantUsage {
+  day          DateTime @db.Date
+  /// "total" for the whole site, otherwise an HMAC of the visitor's address.
+  scope        String
+  requests     Int      @default(0)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+
+  @@id([day, scope])
+}

@@ -1,4 +1,4 @@
-import { ShopStatus } from "@prisma/client";
+import { Prisma, ShopStatus } from "@prisma/client";
 import { StatusCodes } from "http-status-codes";
 import { prisma } from "../../constants/prismaClient";
 import AppError from "../../errors/AppError";
@@ -22,6 +22,25 @@ const createShopIntoDB = async (userId: string, payload: TShopInput) => {
 const getAllShopFromDB = async () => {
   const result = await prisma.shop.findMany({ include: shopCounts });
   return result;
+};
+
+/** Shops customers may be shown: blacklisted ones are left out. Most followed first. */
+const searchShopFromDB = async (params: { searchTerm?: string; limit: number }) => {
+  const where: Prisma.ShopWhereInput = { status: "White" };
+  if (params.searchTerm) {
+    const contains = { contains: params.searchTerm, mode: Prisma.QueryMode.insensitive };
+    where.OR = [{ name: contains }, { description: contains }];
+  }
+  const [total, result] = await Promise.all([
+    prisma.shop.count({ where }),
+    prisma.shop.findMany({
+      where,
+      include: shopCounts,
+      take: params.limit,
+      orderBy: [{ followedShop: { _count: "desc" } }, { id: "asc" }],
+    }),
+  ]);
+  return { result, total };
 };
 
 const getMyShopFromDB = async (userId: string) => {
@@ -119,6 +138,7 @@ const checkShopFollowIntoDB = async (userId: string, shopId: string) => {
 export const shopServices = {
   createShopIntoDB,
   getAllShopFromDB,
+  searchShopFromDB,
   getMyShopFromDB,
   getSingleShopFromDB,
   updateShopIntoDB,

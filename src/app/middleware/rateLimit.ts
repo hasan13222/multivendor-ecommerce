@@ -20,3 +20,5 @@ const limiter = (limit: number, windowMinutes: number) =>
 export const authLimiter = limiter(20, 15);
 /** Contact form and newsletter sign-up. */
 export const formLimiter = limiter(10, 60);
+/** Eco AI chat. The hard daily limits live in assistant.usage.ts. */
+export const assistantLimiter = limiter(20, 1);

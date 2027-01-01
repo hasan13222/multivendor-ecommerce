@@ -7,7 +7,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@ai-sdk/google": "^4.0.150",
     "@prisma/client": "^5.22.0",
+    "ai": "^7.1.23",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -33,6 +35,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "vitest run --config vitest.e2e.config.mts",
+    "eval:assistant": "tsx tests/eval/assistant.eval.ts",
     "seed": "prisma db seed"
   },
   "devDependencies": {
